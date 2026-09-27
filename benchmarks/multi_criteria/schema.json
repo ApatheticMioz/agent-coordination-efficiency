@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Multi-Criteria (Medium Decomposability) Benchmark Instance",
+  "description": "Tier 2: subtasks share one artifact but evaluate orthogonal rubric dimensions. Aggregation requires consensus; individual evaluations are independent.",
+  "type": "object",
+  "required": ["instance_id", "tier", "decomposability", "source_dataset", "prompt", "ground_truth", "scoring"],
+  "properties": {
+    "instance_id": {
+      "type": "string",
+      "pattern": "^mc_[a-z0-9_]+$",
+      "description": "Unique id, e.g. mc_code_review_0001."
+    },
+    "tier": { "const": "multi_criteria" },
+    "decomposability": { "const": "medium" },
+    "source_dataset": { "type": "string", "description": "Multi-dimensional text/code evaluation benchmark name." },
+    "prompt": { "type": "string", "description": "Full user-facing task prompt." },
+    "artifact": { "type": "string", "description": "The shared artifact (code/text) evaluated across all criteria." },
+    "ground_truth": {
+      "type": "object",
+      "required": ["rubric"],
+      "properties": {
+        "answer": { "type": ["string", "null"] },
+        "label": { "type": ["string", "null"] },
+        "rubric": {
+          "type": "object",
+          "description": "Map of criterion name -> reference score/label.",
+          "additionalProperties": { "type": ["number", "string"] }
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "required": ["metric"],
+      "properties": {
+        "metric": { "const": "rubric_aggregate" },
+        "params": { "type": "object" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "n_subtasks": { "type": "integer", "minimum": 2 },
+        "coupling": { "const": "orthogonal" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

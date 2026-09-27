@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sequential (Low Decomposability) Benchmark Instance",
+  "description": "Tier 1: high step-to-step coupling. Step n+1 requires the exact output of step n. Sources: GSM8K, HotpotQA (multi-hop).",
+  "type": "object",
+  "required": ["instance_id", "tier", "decomposability", "source_dataset", "prompt", "ground_truth", "scoring"],
+  "properties": {
+    "instance_id": {
+      "type": "string",
+      "pattern": "^seq_[a-z0-9_]+$",
+      "description": "Unique id, e.g. seq_gsm8k_0001."
+    },
+    "tier": { "const": "sequential" },
+    "decomposability": { "const": "low" },
+    "source_dataset": { "enum": ["GSM8K", "HotpotQA"] },
+    "prompt": { "type": "string", "description": "Full user-facing task prompt." },
+    "ground_truth": {
+      "type": "object",
+      "required": ["answer"],
+      "properties": {
+        "answer": { "type": "string", "description": "Terminal value (numeric for GSM8K, span for HotpotQA)." },
+        "label": { "type": ["string", "null"] },
+        "rubric": { "type": ["object", "null"] }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "required": ["metric"],
+      "properties": {
+        "metric": { "enum": ["exact_match", "token_f1"] },
+        "params": { "type": "object" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "n_subtasks": { "type": "integer", "minimum": 1 },
+        "coupling": { "const": "sequential" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

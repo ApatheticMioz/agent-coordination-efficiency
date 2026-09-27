@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Parallel (High Decomposability) Benchmark Instance",
+  "description": "Tier 3: zero mutual information between subtasks; embarrassingly parallel. Sources: FEVER / Climate-FEVER (batches of K=5 disjoint claims).",
+  "type": "object",
+  "required": ["instance_id", "tier", "decomposability", "source_dataset", "prompt", "ground_truth", "scoring"],
+  "properties": {
+    "instance_id": {
+      "type": "string",
+      "pattern": "^par_[a-z0-9_]+$",
+      "description": "Unique id, e.g. par_fever_0001."
+    },
+    "tier": { "const": "parallel" },
+    "decomposability": { "const": "high" },
+    "source_dataset": { "enum": ["FEVER", "Climate-FEVER"] },
+    "prompt": { "type": "string", "description": "Full user-facing task prompt." },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Batch of K independent claims (K=5 by default).",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "text", "label"],
+        "properties": {
+          "claim_id": { "type": "string" },
+          "text": { "type": "string" },
+          "label": { "enum": ["Supported", "Refuted", "NEI"] }
+        }
+      }
+    },
+    "ground_truth": {
+      "type": "object",
+      "required": ["label"],
+      "properties": {
+        "answer": { "type": ["string", "null"] },
+        "label": {
+          "type": "object",
+          "description": "Map of claim_id -> gold label.",
+          "additionalProperties": { "enum": ["Supported", "Refuted", "NEI"] }
+        },
+        "rubric": { "type": ["object", "null"] }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "required": ["metric"],
+      "properties": {
+        "metric": { "const": "classification" },
+        "params": {
+          "type": "object",
+          "description": "e.g. {\"metrics\": [\"precision\", \"recall\", \"accuracy\"]}"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "n_subtasks": { "type": "integer", "minimum": 1, "description": "K (default 5)." },
+        "coupling": { "const": "independent" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}
