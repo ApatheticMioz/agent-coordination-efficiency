@@ -47,6 +47,14 @@
 ]{hyperref}
 \usepackage{cite}
 
+% --- Widow/Orphan Control and Page Bottoms ---
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+% --- References Heading (numbered, no duplicate \section) ---
+\renewcommand{\refname}{14. References}
+
 % --- Document Information ---
 \title{\vspace{-1.5cm}
     \textbf{\Large When Does Teamwork Help? Task Decomposability as a Predictor of Multi-Agent LLM Coordination Efficiency Under Equal Compute Budgets}\\[0.3em]
@@ -100,7 +108,7 @@ Recent frontier investigations \cite{tran2026single, gabauer2026llm} introduced 
 
 However, an essential boundary condition has been entirely overlooked: \textbf{the intrinsic structure of the underlying task}. Prior compute-normalized benchmarks have evaluated almost exclusively low-decomposability, tightly coupled, sequential reasoning problems where step $t+1$ depends strictly on the exact latent context of step $t$. In contrast, real-world business and analytical workloads routinely comprise \textbf{high-decomposability tasks}â€”problems featuring orthogonal, embarrassingly parallel sub-goals (e.g., multi-source compliance auditing, independent claim verification, multi-dimensional rubric evaluation) where inter-agent coordination tokens approach zero and parallel exploration provides genuine cognitive dividends. 
 
-This proposed research addresses this foundational dispute. By formally modeling and empirically testing the interaction between **Task Decomposability ($\mathcal{D}$)** and **System Architecture** under strictly enforced, isomorphic token budgets, this project aims to provide the first unifying framework explaining when multi-agent teamwork genuinely enhances computational efficiency and when it deteriorates into coordination waste.
+This proposed research addresses this foundational dispute. By formally modeling and empirically testing the interaction between \textbf{Task Decomposability ($\mathcal{D}$)} and \textbf{System Architecture} under strictly enforced, isomorphic token budgets, this project aims to provide the first unifying framework explaining when multi-agent teamwork genuinely enhances computational efficiency and when it deteriorates into coordination waste.
 
 % =========================================================================
 \section{Research Problem}
@@ -108,7 +116,7 @@ This proposed research addresses this foundational dispute. By formally modeling
 To fulfill the rigorous requirements of formal research design, the research problem is defined through five foundational dimensions:
 
 \subsection{What is the problem?}
-Under strictly normalized compute budgets (identical total token expenditure), the comparative performance and computational efficiency of single-agent versus multi-agent LLM architectures remain deeply contested, contradictory, and poorly understood. While prominent literature asserts that multi-agent systems outperform single agents, rigorous equal-budget benchmarks demonstrate that multi-agent teams underperform single-agent baselines due to inter-agent communication overhead and information degradation. Crucially, the field lacks a validated theoretical and empirical predictor that explains *why* and *under what task conditions* this performance flip occurs.
+Under strictly normalized compute budgets (identical total token expenditure), the comparative performance and computational efficiency of single-agent versus multi-agent LLM architectures remain deeply contested, contradictory, and poorly understood. While prominent literature asserts that multi-agent systems outperform single agents, rigorous equal-budget benchmarks demonstrate that multi-agent teams underperform single-agent baselines due to inter-agent communication overhead and information degradation. Crucially, the field lacks a validated theoretical and empirical predictor that explains \textit{why} and \textit{under what task conditions} this performance flip occurs.
 
 \subsection{Who or what is affected by this problem?}
 \begin{enumerate}
@@ -207,7 +215,7 @@ To prune this conversational overhead, \textbf{Sun et al. \cite{sun2025towards}}
 
 \begingroup
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \renewcommand{\arraystretch}{1.2}
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.3cm}}
 \caption{Systematic Literature Review Comparison Matrix across 10 Peer-Reviewed Benchmark Studies.}\label{tab:lit_review}\\
@@ -228,7 +236,7 @@ To prune this conversational overhead, \textbf{Sun et al. \cite{sun2025towards}}
 \midrule
 \textbf{Wu et al. (2024)} \cite{wu2024autogen} \newline \textit{COLM 2024} & Building flexible multi-agent applications via conversable agents. & Conversable agents supporting LLM, human, and tool execution in dynamic conversation graphs. & Math reasoning (GSM8K), code generation (HumanEval), multi-agent chat. & Multi-agent conversation achieved higher task success than single-agent zero-shot baselines. & Performance gains confounded by unconstrained test-time tokens and turns; no equal-budget baseline. \\
 \midrule
-\textbf{Gandhi et al. (2024)} \cite{gandhi2024budgetmlagent} \newline \textit{AIMLSystems '24} & Prohibitive monetary cost of multi-agent LLM systems in machine learning workflows. & Budget-constrained multi-agent pipeline (Planner, Coder, Reviewer) with tiered model cascading. & \textbf{MLAgentBench} (11 ML engineering tasks: CIFAR-10, NLP, regression). & \textbf{94.2\% cost reduction} vs. GPT-4 single-agent; success rate improved from \textbf{22.72\% to 32.95\%}. & \textbf{Model choice confounded with architecture:} cost win driven by cheaper models (Gemini-Pro), not pure coordination efficiency; single domain. \\
+\textbf{Gandhi et al. (2024)} \cite{gandhi2024budgetmlagent} \newline \textit{AIMLSystems '24} & Prohibitive monetary cost of multi-agent LLM systems in machine learning workflows. & Budget-constrained multi-agent pipeline (Planner, Coder, Reviewer) with tiered model cascading. & \textbf{MLAgent\-Bench} (11 ML engineering tasks: CIFAR-10, NLP, regression). & \textbf{94.2\% cost reduction} vs. GPT-4 single-agent; success rate improved from \textbf{22.72\% to 32.95\%}. & \textbf{Model choice confounded with architecture:} cost win driven by cheaper models (Gemini-Pro), not pure coordination efficiency; single domain. \\
 \midrule
 \textbf{He et al. (2025)} \cite{he2025llm} \newline \textit{ACM TOSEM 34(5)} & Systematizing multi-agent LLM systems across the software engineering life cycle. & Systematic Literature Review (SLR) of 100+ studies; taxonomy of SDLC agent coordination. & Secondary literature corpus of empirical and theoretical software engineering studies. & Multi-agent specialization reduces cognitive complexity in code design, review, and test synthesis. & Review paper; lacks empirical experiments; reveals $>$80\% of SE agent studies fail to control compute budget. \\
 \midrule
@@ -240,12 +248,13 @@ To prune this conversational overhead, \textbf{Sun et al. \cite{sun2025towards}}
 \midrule
 \textbf{Abbas \& Kallinteris (2025)} \cite{abbas2025layered} \newline \textit{Minds \& Machines} & Unverified intermediate inferences and lack of explainability in multi-agent reasoning chains. & Layered Chain-of-Thought (LCoT): multi-agent architecture with layered verification checkpoints. & Complex multi-step reasoning benchmarks (arithmetic, commonsense, symbolic logic). & Layered verification prevented early error propagation, yielding higher verified step-level correctness. & Extra verification layers dramatically inflate token usage; no equal-budget comparison against single-agent CoT. \\
 \midrule
-\textbf{Balasubra\-manian et al. (2026)} \cite{balasubramanian2026survey} \newline \textit{Springer LNNS 2005} & Communication bottlenecks and token inefficiency in unconstrained agent message passing. & Systematic survey of communication schemas, network topologies, and message compression in MAS. & Comprehensive review of inter-agent messaging protocols across peer-to-peer and centralized MAS. & Unstructured natural language communication introduces up to 40\% non-informative syntactic overhead. & Literature survey; does not empirically test task decomposability or quantify token budget tradeoffs. \\
+\textbf{Balasubra\-manian et al. (2026)} \cite{balasubramanian2026survey} \newline \textit{Springer LNNS 2005} & Communication bottlenecks and token inefficiency in unconstrained agent message passing. & Systematic survey of communication schemas, network topologies, and message compression in MAS. & Compre\-hensive review of inter-agent messaging protocols across peer-to-peer and centralized MAS. & Unstructured natural language communication introduces up to 40\% non-informative syntactic overhead. & Literature survey; does not empirically test task decomposability or quantify token budget tradeoffs. \\
 \midrule
 \textbf{Gabauer (2026)} \cite{gabauer2026llm} \newline \textit{Appl. Intell. 56:325} & Conflicting empirical claims regarding single-agent vs. multi-agent architectural dominance. & Systematic literature review and position paper evaluating hybrid architectures and evaluation science. & Corpus of comparative agent studies published between 2023 and 2025. & Confirms that multi-agent superiority claims largely disappear under rigorous compute normalization. & Conceptual position paper; lacks de novo empirical benchmark experiments isolating task decomposability. \\
 \end{longtable}
 \endgroup
 
+\clearpage
 % =========================================================================
 \section{Proposed Research Methodology}
 % =========================================================================
@@ -339,7 +348,7 @@ Accuracy is calculated against ground-truth benchmark labels:
 \begin{itemize}
     \item Mathematical reasoning (GSM8K): Exact string/numeric match.
     \item Multi-hop QA (HotpotQA): Token-level F1 score and Exact Match (EM).
-    \item Claim verification (FEVER): Precision, Recall, and Accuracy across labels $Y \in \{\text{Supported}, \text{Refuted}, \text{NEI}\}$.
+    \item Claim verification (FEVER): Precision, Recall, and Accuracy across labels $Y \in \{\text{Supported},\allowbreak \text{Refuted},\allowbreak \text{NEI}\}$.
 \end{itemize}
 
 \subsection{Core Efficiency Metric: Coordination Overhead Ratio (COR)}
@@ -390,7 +399,7 @@ For organizations deploying LLM systems within enterprise business environmentsâ
 \end{itemize}
 
 % =========================================================================
-\section{References}
+% References heading is provided by \renewcommand{\refname} in the preamble
 % =========================================================================
 \bibliographystyle{IEEEtran}
 \bibliography{references}
