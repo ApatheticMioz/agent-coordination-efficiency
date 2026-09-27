@@ -1,0 +1,45 @@
+# --- LaTeX build artifacts ---
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.idx
+*.ind
+*.ilg
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.run.xml
+*.bcf
+*.xml
+*.acn
+*.acr
+*.alg
+*.ist
+*.dvi
+*.ps
+*.pdf
+
+# --- Temporary / editor files ---
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+*.orig
+*.rej
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Workspace scratchpad ---
+.scratch/
