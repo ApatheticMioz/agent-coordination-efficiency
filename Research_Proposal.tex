@@ -16,7 +16,7 @@
 
 % --- Tables and Floats ---
 \usepackage{booktabs}
-\usepackage{tabularx}
+\usepackage{longtable}
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{makecell}
@@ -202,16 +202,25 @@ To prune this conversational overhead, \textbf{Sun et al. \cite{sun2025towards}}
 % =========================================================================
 \noindent Table~\ref{tab:lit_review} provides a structured comparative synthesis across the selected peer-reviewed and seminal studies, highlighting the core research problem, methodology, dataset, findings, and identified limitations.
 
-\begin{table*}[t]
-\centering
-\scriptsize
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.2}
-\caption{Systematic Literature Review Comparison Matrix across 10 Peer-Reviewed Benchmark Studies.}
-\label{tab:lit_review}
-\begin{tabularx}{\textwidth}{p{2.2cm} p{2.2cm} p{2.4cm} p{2.2cm} p{3.2cm} X}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.3cm}}
+\caption{Systematic Literature Review Comparison Matrix across 10 Peer-Reviewed Benchmark Studies.}\label{tab:lit_review}\\
 \toprule
 \textbf{Paper \& Venue} & \textbf{Research Problem} & \textbf{Method / Approach} & \textbf{Dataset / Context} & \textbf{Key Findings} & \textbf{Identified Limitations \& Gaps} \\
 \midrule
+\endfirsthead
+\multicolumn{6}{l}{\textbf{Table 1: (Continued)}}\\
+\toprule
+\textbf{Paper \& Venue} & \textbf{Research Problem} & \textbf{Method / Approach} & \textbf{Dataset / Context} & \textbf{Key Findings} & \textbf{Identified Limitations \& Gaps} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
 \textbf{Park et al. (2023)} \cite{park2023generative} \newline \textit{ACM UIST '23} & Simulating believable human social dynamics using autonomous LLMs. & 25 generative agents with Memory Stream, Recursive Reflection, and Planning. & Custom sandbox town (``Smallville''); 1,000+ interactions; $n=25$ human raters. & Emergent collective social behaviors; significantly higher believability than ablated baselines. & Evaluated purely via qualitative human ratings; single sandbox; zero token/compute accounting. \\
 \midrule
 \textbf{Wu et al. (2024)} \cite{wu2024autogen} \newline \textit{COLM 2024} & Building flexible multi-agent applications via conversable agents. & Conversable agents supporting LLM, human, and tool execution in dynamic conversation graphs. & Math reasoning (GSM8K), code generation (HumanEval), multi-agent chat. & Multi-agent conversation achieved higher task success than single-agent zero-shot baselines. & Performance gains confounded by unconstrained test-time tokens and turns; no equal-budget baseline. \\
@@ -228,12 +237,11 @@ To prune this conversational overhead, \textbf{Sun et al. \cite{sun2025towards}}
 \midrule
 \textbf{Abbas \& Kallinteris (2025)} \cite{abbas2025layered} \newline \textit{Minds \& Machines} & Unverified intermediate inferences and lack of explainability in multi-agent reasoning chains. & Layered Chain-of-Thought (LCoT): multi-agent architecture with layered verification checkpoints. & Complex multi-step reasoning benchmarks (arithmetic, commonsense, symbolic logic). & Layered verification prevented early error propagation, yielding higher verified step-level correctness. & Extra verification layers dramatically inflate token usage; no equal-budget comparison against single-agent CoT. \\
 \midrule
-\textbf{Balasubramanian et al. (2026)} \cite{balasubramanian2026survey} \newline \textit{Springer LNNS 2005} & Communication bottlenecks and token inefficiency in unconstrained agent message passing. & Systematic survey of communication schemas, network topologies, and message compression in MAS. & Comprehensive review of inter-agent messaging protocols across peer-to-peer and centralized MAS. & Unstructured natural language communication introduces up to 40\% non-informative syntactic overhead. & Literature survey; does not empirically test task decomposability or quantify token budget tradeoffs. \\
+\textbf{Balasubra\-manian et al. (2026)} \cite{balasubramanian2026survey} \newline \textit{Springer LNNS 2005} & Communication bottlenecks and token inefficiency in unconstrained agent message passing. & Systematic survey of communication schemas, network topologies, and message compression in MAS. & Comprehensive review of inter-agent messaging protocols across peer-to-peer and centralized MAS. & Unstructured natural language communication introduces up to 40\% non-informative syntactic overhead. & Literature survey; does not empirically test task decomposability or quantify token budget tradeoffs. \\
 \midrule
 \textbf{Gabauer (2026)} \cite{gabauer2026llm} \newline \textit{Appl. Intell. 56:325} & Conflicting empirical claims regarding single-agent vs. multi-agent architectural dominance. & Systematic literature review and position paper evaluating hybrid architectures and evaluation science. & Corpus of comparative agent studies published between 2023 and 2025. & Confirms that multi-agent superiority claims largely disappear under rigorous compute normalization. & Conceptual position paper; lacks de novo empirical benchmark experiments isolating task decomposability. \\
-\bottomrule
-\end{tabularx}
-\end{table*}
+\end{longtable}
+\endgroup
 
 % =========================================================================
 \section{Proposed Research Methodology}
@@ -323,12 +331,12 @@ Rather than fabricating synthetic benchmarks, this study utilizes gold-standard,
 \section{Evaluation Plan and Analytical Metrics}
 % =========================================================================
 
-\subsection{Primary Performance Metric: Task Accuracy ($\text{Acc}$)}
+\subsection{Primary Performance Metric: Task Accuracy (\texorpdfstring{$\text{Acc}$}{Acc})}
 Accuracy is calculated against ground-truth benchmark labels:
 \begin{itemize}
     \item Mathematical reasoning (GSM8K): Exact string/numeric match.
     \item Multi-hop QA (HotpotQA): Token-level F1 score and Exact Match (EM).
-    \item Claim verification (FEVER): Precision, Recall, and Accuracy ($Y \in \{\text{Supported}, \text{Refuted}, \text{NotEnoughInfo}\}$).
+    \item Claim verification (FEVER): Precision, Recall, and Accuracy across labels $Y \in \{\text{Supported}, \text{Refuted}, \text{NEI}\}$.
 \end{itemize}
 
 \subsection{Core Efficiency Metric: Coordination Overhead Ratio (COR)}
@@ -338,7 +346,7 @@ We define the \textbf{Coordination Overhead Ratio (COR)} as:
 \end{equation}
 Where $\mathcal{M}$ is the set of all inter-agent messages. A higher COR indicates that a larger fraction of the compute budget was squandered on team coordination rather than substantive problem solving.
 
-\subsection{Theoretical Metric: Mutual Information Handoff Degradation ($\Delta I$)}
+\subsection{Theoretical Metric: Mutual Information Handoff Degradation (\texorpdfstring{$\Delta I$}{Delta I})}
 To test the \textit{Data Processing Inequality} hypothesis, we measure semantic drift across agent handoffs in sequential pipelines using embedding cosine similarity and mutual information proxies:
 \begin{equation}
     \Delta I_t = \text{CosineSim}\left(E(\text{Context}_t), E(\text{Handoff}_{t \to t+1})\right)
