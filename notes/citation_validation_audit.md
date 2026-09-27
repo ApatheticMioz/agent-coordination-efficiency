@@ -150,13 +150,4 @@
      **Evidence:** Paper explicitly evaluated GPQA Diamond and GSM8K; no embarrassingly parallel or orthogonal subtask benchmarks were tested.
 * **Verdict:** $H_0$ rejected. **VALIDATED BY CONTRADICTION.**
 
----
 
-## 12. Kim et al. (2025) — Scaling Agent Systems (Preprint)
-
-* **BibTeX Key:** `kim2025towards`
-* **Claim in Proposal:** Authors Yubin Kim et al. (Google Research / MIT). arXiv:2512.08296 (Dec 2025). Evaluates 180 configurations to derive scaling laws for agent systems.
-* **Attempt to Invalidate ($H_0$):**
-  1. *Falsification Check 1 (ArXiv Record):* Active on arXiv (arXiv:2512.08296).
-  2. *Falsification Check 2 (Authors):* Google Research / MIT joint collaboration confirmed.
-* **Verdict:** $H_0$ rejected. **VALIDATED BY CONTRADICTION.**
