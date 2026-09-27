@@ -1,7 +1,10 @@
 # When Does Teamwork Help? Task Decomposability as a Predictor of Multi-Agent LLM Coordination Efficiency Under Equal Compute Budgets
 
+**Authors:** M. Abdullah Ali (23i-2523), Muddassir Asghar (23i-2577)  
+**Department:** Department of Artificial Intelligence & Data Science, School of Computing  
+**Institution:** National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad, Pakistan  
 **Course Title:** Methods in Business Research (MG 3010)  
-**Department:** Artificial Intelligence & Data Science, School of Computing, FAST-NUCES  
+**Instructors:** Dr. Qurat Ul Ain, Ms. Zonera Anjum, Ms. Maryam Sana  
 **Target Venue Alignment:** ACM Transactions on Software Engineering and Methodology (TOSEM) / IEEE Transactions on Knowledge and Data Engineering (TKDE) / ACM Computing Surveys (CSUR)  
 **Academic Year:** Fall 2026  
 **Document Type:** Formal Research Proposal & Systematic Literature Review  
