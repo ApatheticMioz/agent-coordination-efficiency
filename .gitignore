@@ -27,6 +27,9 @@
 *.dvi
 *.ps
 *.pdf
+# Allow final compiled proposal PDFs to be tracked
+!*proposal*.pdf
+!*Proposal*.pdf
 
 # --- Temporary / editor files ---
 *.swp
