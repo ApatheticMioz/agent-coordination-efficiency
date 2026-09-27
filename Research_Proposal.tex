@@ -116,7 +116,7 @@ However, an essential boundary condition has been entirely overlooked: \textbf{t
 \section{Research Problem}
 % =========================================================================
 To fulfill formal research design standards, the research problem is defined through five foundational dimensions:
-\begin{enumerate}[label=\textbf{3.\arabic*},leftmargin=2em]
+\begin{enumerate}[label=\textbf{2.\arabic*},leftmargin=2em]
     \item \textbf{What is the problem?} Under strictly normalized compute budgets, the comparative performance and computational efficiency of single-agent versus multi-agent LLM architectures remain deeply contested, contradictory, and poorly understood. The field lacks a validated theoretical and empirical predictor explaining \textit{why} and \textit{under what task conditions} this performance flip occurs.
     \item \textbf{Who or what is affected?} (1) \textit{Enterprise Decision-Makers:} Organizations deploying LLM automation workflows face massive API bills without knowing whether multi-agent systems deliver positive ROI over single agents; (2) \textit{AI Framework Developers:} Middleware engineers (AutoGen, LangGraph) lack principled design heuristics for dynamic topology selection; (3) \textit{Academic Community:} Divergent benchmarks impede standardized evaluation science for compound AI.
     \item \textbf{Why does the problem exist?} (1) \textit{The Inter-Agent Communication Tax:} Multi-agent handoffs consume tokens on context serialization, formatting, and meta-instructions. Converting latent activations into discrete natural language across agent handoffs induces information loss governed by the DPI; (2) \textit{Methodological Confounding:} Prior literature either omitted budget normalization entirely or confounded architecture with heterogeneous model tiers (e.g., BudgetMLAgent \cite{gandhi2024budgetmlagent} cascaded to cheaper Gemini-Pro models).
@@ -233,7 +233,7 @@ To eliminate the fatal methodological confound of prior studies, we formalize to
 \begin{equation}
     \text{Budget}_{\text{Total}} = T_{\text{input}} + T_{\text{reasoning}} + T_{\text{coordination}} + T_{\text{output}} \le B
 \end{equation}
-Where $T_{\text{input}}$ represents prompt tokens, $T_{\text{reasoning}}$ represents model-internal chain-of-thought/thinking tokens, $T_{\text{coordination}}$ represents \textbf{all inter-agent natural language communication, role headers, critique handoffs, and serialization overhead} ($T_{\text{coordination}} \equiv 0$ for single agents), and $T_{\text{output}}$ represents final synthesized answer tokens. For single agents, $B - T_{\text{input}}$ tokens are dedicated entirely to extended internal reasoning or parallel self-consistency paths. For multi-agent systems, the orchestrator logs every token exchanged ($T_{\text{coordination}}$); once the cumulative sum hits $B$, execution halts and forces terminal answer emission.
+Where $T_{\text{input}}$ represents prompt tokens, $T_{\text{reasoning}}$ represents model-internal chain-of-thought/thinking tokens, $T_{\text{coordination}}$ represents \textbf{all inter-agent natural language communication, role headers, critique handoffs, and serialization overhead} ($T_{\text{coordination}} \equiv 0$ for single agents), and $T_{\text{output}}$ represents final synthesized answer tokens. For single agents, $B - T_{\text{input}}$ tokens are dedicated entirely to extended internal reasoning or parallel self-consistency paths. For multi-agent systems, the orchestrator logs every token exchanged ($T_{\text{coordination}}$). To prevent the hard-cutoff trap in which a fully consumed budget starves the terminal answer, we formalize a two-phase budget $B_{\text{total}} = B_{\text{delib}} + B_{\text{terminal}}$ with $B_{\text{terminal}} = 256$ tokens strictly reserved for terminal answer emission across all topologies; deliberation (reasoning + coordination) is capped at $B_{\text{delib}} = B - B_{\text{terminal}}$, and once $B_{\text{delib}}$ is exhausted the agent is forced to emit its final answer within the reserved $B_{\text{terminal}}$.
 
 \subsection{System Topologies Under Evaluation}
 All architectures utilize identical underlying LLM engines (GPT-4o-mini via API, and local Qwen 2.5-27B for deterministic local replication):
@@ -246,7 +246,7 @@ All architectures utilize identical underlying LLM engines (GPT-4o-mini via API,
 \section{Data Source, Benchmarks, and Data Collection}
 % =========================================================================
 \subsection{Data Source Selection Across the Decomposability Spectrum}
-The benchmark stratifies tasks across three distinct tiers using established public datasets:
+The benchmark stratifies tasks across three distinct tiers using established public datasets. We operationalize decomposability as the fraction of mutually independent subtasks, $\mathcal{D} = |\text{Independent Subtasks}| / |\text{Total Subtasks}| \in [0, 1]$, where sequential reasoning approaches 0, multi-criteria rubric evaluation sits near 0.5, and embarrassingly parallel verification approaches 1.0:
 \begin{itemize}
     \item \textbf{Tier 1: Low Decomposability ($\mathcal{D}_{\text{Low}}$) — Sequential Reasoning:} 50 instances from GSM8K (grade-school math) and HotpotQA (multi-hop QA). High step-to-step coupling where step $n+1$ requires the exact deductive output of step $n$.
     \item \textbf{Tier 2: Medium Decomposability ($\mathcal{D}_{\text{Med}}$) — Multi-Criteria Evaluation:} 50 multi-dimensional text/code evaluation instances. Subtasks share artifact context but evaluate orthogonal rubric dimensions (Correctness, Security, Efficiency, Documentation).
@@ -269,8 +269,8 @@ We define the \textbf{Coordination Overhead Ratio (COR)} as:
 \end{equation}
 Where $\mathcal{M}$ is the set of all inter-agent messages. A higher COR indicates that a larger fraction of compute was squandered on team coordination rather than substantive problem solving.
 
-\subsection{Theoretical Metric: Mutual Information Handoff Degradation (\texorpdfstring{$\Delta I$}{Delta I})}
-To test the Data Processing Inequality hypothesis, we measure semantic drift across sequential agent handoffs using embedding cosine similarity: $\Delta I_t = \text{CosineSim}\left(E(\text{Context}_t), E(\text{Handoff}_{t \to t+1})\right)$.
+\subsection{Theoretical Metric: Semantic Representation Drift (\texorpdfstring{$\Delta S_t$}{Delta S})}
+To test the Data Processing Inequality hypothesis, we measure semantic representation drift across sequential agent handoffs using embedding cosine distance as an empirical vector proxy for DPI dissipation: $\Delta S_t = 1 - \text{CosineSim}\left(E(\text{Context}_t), E(\text{Handoff}_{t \to t+1})\right)$, where $\Delta S_t \to 0$ denotes a lossless handoff and $\Delta S_t \to 1$ denotes total information loss.
 
 \subsection{Pareto Efficiency Frontiers}
 For each tier ($\mathcal{D}_{\text{Low}}, \mathcal{D}_{\text{Med}}, \mathcal{D}_{\text{High}}$), we construct Token-Accuracy Pareto Curves: plotting Accuracy on the $y$-axis against Budget $B \in \{1k, 2k, 4k, 8k\}$ on the $x$-axis.

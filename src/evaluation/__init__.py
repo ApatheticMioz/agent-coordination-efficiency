@@ -5,7 +5,7 @@ from .metrics import (
     exact_match,
     token_f1,
     classification_accuracy,
-    mutual_info_degradation,
+    semantic_drift,
     ParetoPoint,
     build_pareto_curve,
 )
@@ -15,7 +15,7 @@ __all__ = [
     "exact_match",
     "token_f1",
     "classification_accuracy",
-    "mutual_info_degradation",
+    "semantic_drift",
     "ParetoPoint",
     "build_pareto_curve",
 ]

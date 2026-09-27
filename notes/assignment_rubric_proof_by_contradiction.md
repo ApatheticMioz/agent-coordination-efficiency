@@ -108,7 +108,7 @@
 1. **Research Approach Justification:** Line 228 (`8.1`) explicitly justifies an Experimental Design Science methodology to establish causal relationships under controlled resource axes.
 2. **Isomorphic Token Accounting:** Lines 231–236 (`8.2`) formulate the strict mathematical equation:
    $$\text{Budget}_{\text{Total}} = T_{\text{input}} + T_{\text{reasoning}} + T_{\text{coordination}} + T_{\text{output}} \le B$$
-   with exact budget halting rules.
+   with exact budget halting rules.  The two-phase budget $B_{\text{total}} = B_{\text{delib}} + B_{\text{terminal}}$ reserves $B_{\text{terminal}} = 256$ tokens strictly for terminal answer emission across all topologies, preventing the hard-cutoff trap in which a fully consumed budget starves the final answer.
 3. **Data Source & Collection:** Lines 246–258 (Section 9) detail the 3-tier benchmark:
    - *Tier 1 ($\mathcal{D}_{\text{Low}}$):* 50 instances from GSM8K & HotpotQA (sequential coupling).
    - *Tier 2 ($\mathcal{D}_{\text{Med}}$):* 50 multi-criteria text/code rubric grading instances.
@@ -127,7 +127,7 @@
 1. **Technical Metrics:** Section 10 (Lines 260–281) defines:
    - Primary accuracy ($\text{Acc}$): EM for GSM8K, F1 for HotpotQA, 3-way classification for FEVER.
    - Coordination Overhead Ratio ($\text{COR}$): $\text{COR} = \frac{\sum_{m} \text{Tokens}(m)}{\text{Budget}_{\text{Total}}}$.
-   - Mutual Information Handoff Degradation: $\Delta I_t = \text{CosineSim}(E(\text{Context}_t), E(\text{Handoff}_{t \to t+1}))$.
+   - Semantic Representation Drift: $\Delta S_t = 1 - \text{CosineSim}(E(\text{Context}_t), E(\text{Handoff}_{t \to t+1}))$ (empirical vector proxy for DPI dissipation; $\Delta S_t \to 0$ = lossless handoff, $\Delta S_t \to 1$ = total information loss).
    - Pareto efficiency curves with 2 explicit hypothesis tests.
 2. **Expected Outcomes:** Section 11 (Lines 283–293) details 4 scientific outcomes, concluding with the mandatory academic integrity guard (Line 292): *"Note: Per academic integrity guidelines, these outcomes represent rigorously formulated empirical hypotheses and expected scientific deliverables, not pre-claimed proven facts."*
 3. **Significance:** Section 12 (Lines 295–305) outlines academic indexing impact (ACM TOSEM, IEEE TKDE) and enterprise ROI decision trees for business research.

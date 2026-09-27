@@ -4,7 +4,7 @@ Implements the three metrics defined in the proposal:
 
     11.1  Task Accuracy (Acc)
     11.2  Coordination Overhead Ratio (COR)
-    11.3  Mutual Information Handoff Degradation (Delta I)
+    11.3  Semantic Representation Drift (Delta S)
 
 plus the Pareto-efficiency bookkeeping used to plot Token-Accuracy curves
 (Section 11.4).
@@ -78,28 +78,29 @@ def _multiset_intersect(a: List[str], b: List[str]) -> List[str]:
 
 
 # ------------------------------------------------------------------------ #
-# 11.3  Mutual Information Handoff Degradation (Delta I)
+# 11.3  Semantic Representation Drift (Delta S)
 # ------------------------------------------------------------------------ #
-def mutual_info_degradation(
+def semantic_drift(
     context_embeddings: Sequence[Sequence[float]],
     handoff_embeddings: Sequence[Sequence[float]],
 ) -> float:
-    """Delta I_t = CosineSim(E(Context_t), E(Handoff_{t->t+1})).
+    """Delta S_t = 1.0 - CosineSim(E(Context_t), E(Handoff_{t->t+1})).
 
-    Measures semantic drift across agent handoffs in a sequential pipeline
-    (the Data Processing Inequality test).  Returns the mean cosine
-    similarity over the paired (context, handoff) embedding sequences.
-    A value near 1.0 means the handoff preserves the upstream context;
-    a value near 0.0 (or negative) indicates information loss.
+    Measures semantic representation drift across agent handoffs in a
+    sequential pipeline (the Data Processing Inequality test).  Returns the
+    mean cosine *distance* over the paired (context, handoff) embedding
+    sequences.  A value near 0.0 means the handoff preserves the upstream
+    context (lossless); a value near 1.0 indicates total information loss.
     """
     if len(context_embeddings) != len(handoff_embeddings):
         raise ValueError("context and handoff embedding sequences must align")
     if not context_embeddings:
         return 0.0
-    sims = [
-        _cosine(c, h) for c, h in zip(context_embeddings, handoff_embeddings)
+    drifts = [
+        1.0 - _cosine(c, h)
+        for c, h in zip(context_embeddings, handoff_embeddings)
     ]
-    return sum(sims) / len(sims)
+    return sum(drifts) / len(drifts)
 
 
 def _cosine(u: Sequence[float], v: Sequence[float]) -> float:
