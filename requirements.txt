@@ -1,0 +1,9 @@
+openai>=1.40
+tiktoken
+datasets
+pandas
+scipy
+matplotlib
+tqdm
+python-dotenv
+

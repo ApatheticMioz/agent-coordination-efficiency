@@ -27,13 +27,14 @@
 *.dvi
 *.ps
 *.pdf
-# Allow final compiled proposal PDFs to be tracked
+# Allow final compiled proposal/report PDFs to be tracked
 !*proposal*.pdf
 !*Proposal*.pdf
+!reports/*.pdf
 
 # Exclude course assignment handouts (not part of the research corpus)
-*Assignment*.pdf
-*assignment*.pdf
+*Assignment*handout*.pdf
+*assignment*handout*.pdf
 
 # --- Temporary / editor files ---
 *.swp
@@ -56,3 +57,7 @@ __pycache__/
 # --- Workspace scratchpad ---
 .scratch/
 scratch/
+
+# Environment variables
+.env
+!.env.example
