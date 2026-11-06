@@ -1,0 +1,730 @@
+\documentclass[10pt,a4paper]{article}
+
+% --- Geometry and Typography ---
+\usepackage[top=2.0cm,bottom=2.0cm,left=1.8cm,right=1.8cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.04}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+
+% --- Math and Symbols ---
+\usepackage{amsmath,amssymb,amsfonts}
+
+% --- Tables and Floats ---
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup[table]{skip=4pt,font=small,labelfont=bf}
+
+% --- Lists ---
+\usepackage{enumitem}
+\setlist{itemsep=1.5pt,topsep=2.5pt,parsep=0pt,partopsep=0pt,leftmargin=1.4em}
+
+% --- Colors and Links ---
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{listings}
+\definecolor{navyblue}{RGB}{0,32,96}
+\definecolor{linkblue}{RGB}{15,65,130}
+\definecolor{boxgray}{RGB}{246,248,251}
+\definecolor{bordergray}{RGB}{205,215,228}
+
+\lstset{
+    basicstyle=\fontsize{8pt}{10pt}\ttfamily,
+    breaklines=true,
+    breakatwhitespace=false,
+    backgroundcolor=\color{boxgray},
+    frame=single,
+    rulecolor=\color{bordergray},
+    framerule=0.5pt,
+    framesep=3pt,
+    xleftmargin=0pt,
+    xrightmargin=0pt,
+    showstringspaces=false,
+    aboveskip=2pt,
+    belowskip=4pt
+}
+
+% --- Make ttfamily breakable and stretchable to strictly prevent margin overflow ---
+\makeatletter
+\DeclareRobustCommand\ttfamily
+        {\not@math@alphabet\ttfamily\mathtt
+         \fontfamily\ttdefault\selectfont
+         \hyphenchar\font=`\-
+         \fontdimen2\font=0.42em
+         \fontdimen3\font=0.28em
+         \fontdimen4\font=0.18em}
+\makeatother
+
+\usepackage[
+    colorlinks=true,
+    linkcolor=navyblue,
+    citecolor=linkblue,
+    urlcolor=linkblue,
+    pdfauthor={M. Abdullah Ali, Muddassir Asghar},
+    pdftitle={Assignment 02: Literature Search, Screening and Evidence Review - Multi-Agent LLM Coordination Efficiency}
+]{hyperref}
+
+% --- Compact Section Formatting without titlesec ---
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+                                  {-2.0ex \@plus -0.4ex \@minus -.2ex}%
+                                  {0.9ex \@plus .2ex}%
+                                  {\normalfont\large\bfseries\color{navyblue}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+                                    {-1.5ex\@plus -0.3ex \@minus -.2ex}%
+                                    {0.6ex \@plus .2ex}%
+                                    {\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+                                       {-1.1ex\@plus -0.2ex \@minus -.2ex}%
+                                       {0.4ex \@plus .2ex}%
+                                       {\normalfont\small\bfseries}}
+\makeatother
+
+% --- Prevent Widows and Orphans ---
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+\begin{document}
+
+% =========================================================================
+% TITLE & METADATA HEADER
+% =========================================================================
+\title{\vspace{-1.4cm}
+    \textbf{\Large When Does Teamwork Help? Task Decomposability as a Predictor of Multi-Agent LLM Coordination Efficiency Under Equal Compute Budgets}\\[0.25em]
+    \large\textit{A Systematic Literature Search, Screening Protocol, and Evidence Review Across the Decomposability Spectrum}\\[0.35em]
+    \normalsize\textsc{Course Assignment No. 02: Literature Search, Screening and Evidence Review}
+}
+
+\author{
+    \textbf{Muddassir Asghar} \quad (Roll No: 23i-2577) \qquad 
+    \textbf{M. Abdullah Ali} \quad (Roll No: 23i-2523) \\[0.3em]
+    \normalsize Department of Artificial Intelligence \& Data Science, School of Computing \\
+    \normalsize National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad, Pakistan \\[0.2em]
+    \small \textbf{Course:} Methods in Business Research (MG 3010) \quad$|$\quad \textbf{Term:} Fall 2026 \\
+    \small \textbf{Instructors:} Dr. Qurat Ul Ain, Ms. Zonera Anjum, Ms. Maryam Sana
+}
+\date{\small November 6, 2026}
+
+\maketitle
+\thispagestyle{empty}
+\vspace{-0.65cm}
+
+\begin{abstract}
+\noindent Multi-agent Large Language Model (LLM) architectures are increasingly deployed in enterprise automation, software engineering, and decision-support systems under the premise that collaborative division of labor improves problem-solving capabilities. However, recent compute-normalized benchmarks report a critical empirical paradox: under equal test-time token budgets, single-agent architectures with extended deliberate reflection systematically match or outperform multi-agent teams on multi-hop reasoning tasks. Grounded in information theory, this failure has been attributed to the Data Processing Inequality (DPI), wherein discrete natural-language message passing between autonomous agents degrades mutual information and consumes tokens on communicative overhead. This Systematic Literature Review (SLR) rigorously evaluates the empirical evidence on multi-agent versus single-agent LLM efficiency under resource constraints. Guided by the PICOC framework and PRISMA 2020 guidelines, we queried five electronic bibliographic databases (IEEE Xplore, ACM Digital Library, Scopus, Web of Science, and Semantic Scholar/DBLP/arXiv), retrieving $N = 981$ raw records published between 2022 and 2026. Following automated deduplication ($N = 284$ duplicates removed) and two-stage screening against 5 formal Inclusion and 5 Exclusion criteria, 52 full-text reports were retrieved, of which 15 high-quality primary empirical studies were extracted and synthesized. Our synthesis reveals that prior equal-compute findings were constrained by an unaddressed methodological confound: evaluations focused almost exclusively on low-decomposability, sequential reasoning tasks. We establish that Task Decomposability ($\mathcal{D}$) acts as the governing boundary condition determining whether inter-agent coordination yields positive marginal utility or acts as a computational tax. We formulate the \textit{Coordination Overhead Ratio (COR)}, incorporate context-degradation thresholds, and identify three critical literature gaps required to establish deployable Pareto frontiers for enterprise AI systems.
+\end{abstract}
+
+\vspace{0.2em}
+\noindent \textbf{Keywords:} Multi-Agent Systems, Large Language Models, Task Decomposability, Coordination Overhead Ratio, Data Processing Inequality, Isomorphic Compute Budgets, Systematic Literature Review, PRISMA 2020.
+
+\vspace{0.35em}
+\hrule
+\vspace{0.45em}
+
+% =========================================================================
+\section{Title Page, Selected Problem and Review Questions}
+% =========================================================================
+
+\subsection{Context and Document Scope}
+This report fulfills the formal academic requirements of \textbf{Assignment No. 02: Literature Search, Screening, and Evidence Review} in \textit{Methods in Business Research (MG 3010)}. It operationalizes the theoretical research framework formulated in Assignment No. 01, advancing from conceptual hypothesis formulation to an autonomous, reproducible systematic search, transparent screening protocol, quality-assessed data extraction, and thematic evidence synthesis.
+
+\subsection{The Research Problem Across Five Foundational Dimensions}
+To adhere strictly to empirical research standards, the problem is defined across five core dimensions:
+\begin{enumerate}[leftmargin=1.8em,label=\textbf{1.2.\arabic*}]
+    \item \textbf{What is the problem?} Under strictly normalized inference compute budgets, the comparative performance and computational efficiency of single-agent versus multi-agent LLM systems remain intensely contested and poorly understood. While early architectural studies claimed substantial multi-agent superiority across coding and reasoning benchmarks, recent equal-compute audits reveal that single-agent systems with test-time reflection match or exceed multi-agent teams on sequential multi-hop problems, leaving industry and academia without a validated predictive framework explaining \textit{why} and \textit{under what conditions} this performance inversion occurs.
+    \item \textbf{Who or what is affected?} 
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textit{Enterprise Decision-Makers and CTOs:} Organizations deploying compound AI systems face exponential foundation-model API expenses without empirical guarantees that multi-agent orchestration delivers positive return on investment (ROI) over optimized single-agent prompt execution.
+        \item \textit{AI Systems and Middleware Engineers:} Developers constructing agent frameworks (e.g., AutoGen, CrewAI, LangGraph) lack principled mathematical heuristics to determine whether an incoming business task warrants multi-agent decomposition or single-agent reflection.
+        \item \textit{The Machine Learning Academic Community:} Conflicting claims and unnormalized benchmark evaluations impede cumulative progress, obscuring the boundary between genuine architectural synergy and brute-force compute scaling.
+    \end{itemize}
+    \item \textbf{Why does the problem exist?} The controversy stems from two underlying mechanisms:
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textit{The Inter-Agent Communication Tax:} Multi-agent collaboration requires converting dense latent model activations into discrete, serialized natural-language strings across agent handoffs. By the \textit{Data Processing Inequality (DPI)}, serial message transmission cannot increase mutual information ($I(X; Z) \le I(X; Y)$) and inevitably introduces semantic degradation while consuming tokens on conversational boilerplate.
+        \item \textit{Methodological Confounding in Prior Literature:} Pioneer efficiency baselines frequently confounded multi-agent architecture with heterogeneous model tiers (e.g., cascading to cheaper models for subtasks while comparing against premium monolithic baselines) or omitted test-time token controls entirely.
+    \end{itemize}
+    \item \textbf{What limitations exist in current approaches?} Existing empirical literature exhibits three primary shortcomings: (a) widespread failure to enforce isomorphic token accounting ledgers capturing inter-agent communication alongside model reasoning; (b) benchmark myopia, evaluating architectures almost exclusively on tightly coupled, sequential reasoning problems; and (c) absence of formalized metrics quantifying coordination overhead relative to task accuracy.
+    \item \textbf{Why is further research needed?} Without systematically manipulating \textit{Task Decomposability} across a controlled spectrum (from tightly coupled sequential logic to embarrassingly parallel verification) under identical token budgets, the scientific community cannot establish the break-even threshold where agent specialization overcomes inter-agent communicative friction.
+\end{enumerate}
+
+\subsection{Review Questions (RQs)}
+To establish an evidence-based foundation addressing the research gap, three targeted empirical Review Questions were formulated. In accordance with course guidelines, each RQ provides a concise definition of key technical terms, a short rationale linking to Assignment 1, and an assigned lead researcher:
+
+\begin{enumerate}[leftmargin=1.8em,label=\textbf{RQ\arabic*:}]
+    \item \textbf{Sequential Task Degradation and DPI Handoff Loss} (\textit{Lead: Muddassir Asghar}): \\
+    \textit{Under strictly isomorphic token budgets, does a single-agent LLM configured with extended test-time reflection systematically outperform multi-agent collaborative architectures on low-decomposability, sequential reasoning tasks, and can this performance delta be quantitatively explained by inter-agent handoff token waste governed by the Data Processing Inequality ($I(X;Z) \le I(X;Y)$)?} \\
+    \textbf{Key Terms Defined:} \textit{Isomorphic Token Budget:} Enforcing an identical cumulative token ceiling ($B_{\text{total}} \le B$) across all compared architectures. \textit{Data Processing Inequality (DPI):} An information-theoretic law stating that downstream processing of a Markov chain cannot increase mutual information. \\
+    \textbf{Rationale:} Investigates whether conversational overhead and serial information degradation systematically disadvantage multi-agent teams when problem steps cannot be solved in parallel.
+
+    \item \textbf{Task Decomposability Inversion Hypothesis} (\textit{Lead: M. Abdullah Ali}): \\
+    \textit{As task decomposability increases from medium (orthogonal multi-criteria rubric evaluation) to high (embarrassingly parallel claim verification), does the performance differential invert such that multi-agent systems achieve statistical parity or superiority over single-agent baselines under identical compute budgets?} \\
+    \textbf{Key Terms Defined:} \textit{Task Decomposability ($\mathcal{D}$):} The fraction of subtasks that can be solved independently without mutual information from parallel branches ($\mathcal{D} \in [0, 1]$). \\
+    \textbf{Rationale:} Tests the core hypothesis that multi-agent division of labor requires orthogonal task structures to overcome communicative coordination friction.
+
+    \item \textbf{Coordination Overhead Ratio and Pareto Boundaries} (\textit{Lead: Collaborative / Joint}): \\
+    \textit{What is the quantitative relationship between the Coordination Overhead Ratio ($\text{COR} = T_{\text{coordination}} / B_{\text{total}}$) and task accuracy across different communication topologies, and what budget threshold is required for multi-agent coordination to yield positive marginal accuracy?} \\
+    \textbf{Key Terms Defined:} \textit{Coordination Overhead Ratio (COR):} The proportion of total compute consumed by inter-agent dialogue and messaging ($T_{\text{coordination}} / B_{\text{total}}$). \textit{Pareto Boundary:} The optimal trade-off frontier between accuracy and token expenditure. \\
+    \textbf{Rationale:} Provides enterprise practitioners with predictive mathematical thresholds determining when multi-agent coordination delivers positive return on investment.
+\end{enumerate}
+
+% =========================================================================
+\section{Search Framework and Information Sources}
+% =========================================================================
+
+\subsection{The PICOC Search Framework}
+The literature search strategy was formalized using the **PICOC** (Population, Intervention, Comparison, Outcome, Context) structure:
+
+\begingroup
+\small
+\begin{longtable}{>{\bfseries}p{2.8cm} p{13.2cm}}
+\toprule
+PICOC Element & Operational Definition within this Review \\
+\midrule
+Population ($P$) & Large Language Model (LLM) agent architectures (e.g., GPT-4o family, Claude 3.5, Gemini 1.5/2.5, Qwen 2.5, LLaMA-3) deployed for automated complex reasoning, software engineering, and analytical decision-support workflows. \\
+\midrule
+Intervention ($I$) & Multi-Agent Systems (MAS) featuring collaborative, hierarchical, debate, or pipeline topologies where multiple autonomous agent instances coordinate via natural-language dialogue, role specialization, and inter-agent message passing. \\
+\midrule
+Comparison ($C$) & Single-Agent Systems (SAS) operating foundation models equipped with extended test-time compute scaling, Chain-of-Thought (CoT) reflection, Tree-of-Thoughts (ToT) search, or Self-Consistency (Best-of-$N$) voting under strictly equalized, isomorphic token budgets. \\
+\midrule
+Outcome ($O$) & Primary: Task accuracy (Exact Match, Token F1, Classification accuracy). Secondary: Coordination Overhead Ratio (COR), token expenditure, monetary inference cost, latency, and semantic representation drift across handoffs (DPI penalty). \\
+\midrule
+Context ($C$) & Resource-constrained enterprise problem-solving and benchmark evaluations (GSM8K, HotpotQA, GPQA Diamond, HumanEval, MLAgentBench, FEVER, MuSiQue) spanning varying degrees of intrinsic Task Decomposability ($\mathcal{D}$). \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Electronic Information Sources}
+Literature retrieval was executed across five electronic bibliographic databases:
+\begin{enumerate}
+    \item \textbf{IEEE Xplore Digital Library:} Sourced communication protocols, multi-agent signal processing, and Markovian debate frameworks.
+    \item \textbf{ACM Digital Library:} Sourced peer-reviewed multi-agent software engineering and empirical benchmarking publications.
+    \item \textbf{Scopus (Elsevier):} Interdisciplinary citation database covering computer science and business decision sciences.
+    \item \textbf{Web of Science (Clarivate Core Collection):} Rigorous vetting across SCI-Expanded and CPCI proceedings.
+    \item \textbf{Semantic Scholar / DBLP / arXiv:} Critical discovery platforms capturing 2022--2026 test-time compute scaling literature, preprints, and conference proceedings (ICLR, NeurIPS, ICML, COLM, EMNLP, KDD).
+\end{enumerate}
+
+% =========================================================================
+\section{Search Terms and Search Strings}
+% =========================================================================
+
+\subsection{Term Dissection and Synonym Clusters}
+For each PICOC element and review question, keyword concepts were decomposed into primary terms, synonyms/variants, and broader/narrower related terms:
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Facet 1 (Multi-Agent Architectures):}
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textit{Primary Terms:} \texttt{"multi-agent"}, \texttt{"multiagent"}, \texttt{"agent team"}
+        \item \textit{Synonyms \& Variants:} \texttt{"agent society"}, \texttt{"collaborative agents"}, \texttt{"communicative agents"}
+        \item \textit{Related Concepts:} \texttt{"agentic workflow"}, \texttt{"compound AI systems"}, \texttt{"multi-agent debate"}
+    \end{itemize}
+    \item \textbf{Facet 2 (Foundation Models):}
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textit{Primary Terms:} \texttt{"LLM"}, \texttt{"large language model"}
+        \item \textit{Synonyms \& Variants:} \texttt{"foundation model"}, \texttt{"frontier model"}
+        \item \textit{Related Concepts:} \texttt{"generative AI"}, \texttt{"autoregressive transformers"}
+    \end{itemize}
+    \item \textbf{Facet 3 (Single-Agent Baselines \& Test-Time Compute):}
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textit{Primary Terms:} \texttt{"single-agent"}, \texttt{"single agent"}, \texttt{"equal compute"}
+        \item \textit{Synonyms \& Variants:} \texttt{"test-time compute"}, \texttt{"token budget"}, \texttt{"isomorphic budget"},\\ \texttt{"compute-normalized"}
+        \item \textit{Related Concepts:} \texttt{"chain of thought"}, \texttt{"self-consistency"}, \texttt{"tree of thoughts"}
+    \end{itemize}
+    \item \textbf{Facet 4 (Coordination Overhead \& Information Dynamics):}
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textit{Primary Terms:} \texttt{"coordination overhead"}, \texttt{"communication cost"}
+        \item \textit{Synonyms \& Variants:} \texttt{"message passing"}, \texttt{"handoff"}, \texttt{"token efficiency"}
+        \item \textit{Related Concepts:} \texttt{"Data Processing Inequality"}, \texttt{"information loss"}, \texttt{"semantic drift"}
+    \end{itemize}
+    \item \textbf{Facet 5 (Task Structure \& Decomposability):}
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textit{Primary Terms:} \texttt{"task decomposability"}, \texttt{"decomposable"}
+        \item \textit{Synonyms \& Variants:} \texttt{"task decomposition"}, \texttt{"subtask independence"}
+        \item \textit{Related Concepts:} \texttt{"parallel verification"}, \texttt{"multi-hop reasoning"}, \texttt{"modular reasoning"}
+    \end{itemize}
+\end{itemize}
+
+\subsection{Tailored Boolean Search Strings by Database}
+The syntax of Boolean search strings was customized to the native query syntax, indexing fields, and logical operators of each search engine:
+
+\vspace{2pt}
+\noindent\textbf{1. IEEE Xplore Digital Library:}
+\begin{lstlisting}
+(("Document Title":"multi-agent" OR "Document Title":"multiagent" OR "Abstract":"multi-agent" OR "Abstract":"multiagent") AND ("Document Title":"LLM" OR "Document Title":"large language model" OR "Abstract":"LLM" OR "Abstract":"large language model") AND ("Abstract":"coordination" OR "Abstract":"overhead" OR "Abstract":"communication" OR "Abstract":"token budget" OR "Abstract":"decomposability" OR "Abstract":"debate"))
+\end{lstlisting}
+
+\noindent\textbf{2. ACM Digital Library:}
+\begin{lstlisting}
+(Title: "multi-agent" OR Title: "multiagent" OR Abstract: "multi-agent" OR Abstract: "multiagent") AND (Title: "LLM" OR Title: "large language model" OR Abstract: "LLM" OR Abstract: "large language model") AND (Abstract: "budget" OR Abstract: "token" OR Abstract: "coordination" OR Abstract: "overhead" OR Abstract: "single-agent" OR Abstract: "decomposability")
+\end{lstlisting}
+
+\noindent\textbf{3. Scopus (Elsevier):}
+\begin{lstlisting}
+TITLE-ABS-KEY(("multi-agent" OR "multiagent" OR "collaborative agent*") AND ("large language model*" OR "LLM*") AND ("single-agent" OR "compute budget" OR "token budget" OR "coordination overhead" OR "task decomposition" OR "test-time compute"))
+\end{lstlisting}
+
+\noindent\textbf{4. Web of Science Core Collection:}
+\begin{lstlisting}
+TS=(("multi-agent system*" OR "multiagent LLM*") AND ("single-agent" OR "equal compute" OR "token allocation" OR "communication cost" OR "decomposab*") AND ("reasoning" OR "problem solving" OR "debate" OR "benchmarking"))
+\end{lstlisting}
+
+\noindent\textbf{5. Semantic Scholar / arXiv:}
+\begin{lstlisting}
+("multi-agent" OR "single-agent") AND ("equal compute" OR "test-time compute" OR "token budget") AND ("task decomposability" OR "coordination overhead" OR "Data Processing Inequality")
+\end{lstlisting}
+
+\subsection{Search String Validation and Seed Testing}
+In accordance with PRISMA guidelines, all query strings were pilot-tested against known seminal seed papers from Assignment 1 prior to executing production harvesting. The seed benchmark suite comprised five foundational papers: Tran \& Kiela (2026), AutoGen (Wu et al., 2024), MetaGPT (Hong et al., 2024), Multiagent Debate (Du et al., 2024), and MAD (Liang et al., 2024). Pilot searches verified that all five seeds were successfully retrieved by the initial queries. String adjustments were recorded: initially overly strict AND-clauses on IEEE Xplore missed software engineering agent papers; synonyms were broadened to include \texttt{"agent society"} and \texttt{"token budget"}, achieving 100\% sensitivity on known seeds while bounding unrelated swarm robotics results.
+
+% =========================================================================
+\section{Inclusion and Exclusion Criteria}
+% =========================================================================
+
+\subsection{Formal Eligibility Criteria}
+Five Inclusion Criteria (IC) and five Exclusion Criteria (EC) were operationalized prior to screening:
+\begin{itemize}
+    \item \textbf{IC1 (Empirical Investigation):} Primary empirical experiments evaluating LLM-based multi-agent coordination, communication topologies, or agent collaboration.
+    \item \textbf{IC2 (Comparative Architecture or Test-Time Allocation):} Evaluates multi-agent performance against single-agent baselines, ablated agent teams, OR test-time compute allocations (admitting single-agent test-time compute scaling baselines that define the comparison arm of our PICOC framework).
+    \item \textbf{IC3 (Objective Quantitative Telemetry):} Measures objective task accuracy alongside quantitative operational metrics (tokens, API calls, latency, or monetary cost).
+    \item \textbf{IC4 (Focus on Decomposability, Coordination, or Scaling):} Explicitly investigates task structure, decomposition mechanisms, communication bottlenecks, debate rounds, or test-time compute trade-offs.
+    \item \textbf{IC5 (Archival Peer-Reviewed or Vetted Preprints, 2022--2026):} Traceable methodology, author attribution, and reproducible experimental setups.
+    \item \textbf{EC1 (Unbounded / Unmeasured Resource Consumption):} Zero reporting or bounding of computational resources (tokens, calls, or cost), precluding efficiency evaluation.
+    \item \textbf{EC2 (Purely Qualitative or Social Roleplay Evaluations):} Believability or human impressions without objective problem-solving benchmarks or compute logging.
+    \item \textbf{EC3 (Non-LLM Multi-Agent Systems):} Classical reinforcement learning swarms, physical robotics, or IoT networks without LLM backbones.
+    \item \textbf{EC4 (Secondary Literature \& Pure Conceptual Frameworks):} Pure literature surveys, position papers, or conceptual proposals lacking primary benchmark data (surveys are retained for snowballing only).
+    \item \textbf{EC5 (Monolithic Prompt Engineering Baselines):} Single-turn prompt variations without agentic interaction, multi-turn loops, or agent-to-agent dynamics.
+\end{itemize}
+
+\subsection{Theoretical Worked Examples}
+\begin{itemize}
+    \item \textbf{Included Worked Example (Tran \& Kiela, 2026 \cite{tran2026single}):} Evaluates multi-hop reasoning (MuSiQue, FRAMES) across Qwen 2.5-72B, DeepSeek-R1-Distill, and Gemini 2.5 under matched thinking tokens (IC1--IC3); analyzes communication overhead and DPI serial degradation (IC4); vetted preprint (IC5). \textbf{Verdict: INCLUDED (S01)}.
+    \item \textbf{Excluded Worked Example (Park et al., 2023 \cite{park2023generative}):} 25 generative agents in Smallville; evaluated via qualitative interviews ($n=25$) without objective benchmarks or token logging. Triggers EC2; fails IC3. \textbf{Verdict: EXCLUDED}.
+    \item \textbf{Borderline Worked Example (Gandhi et al., 2024 [BudgetMLAgent] \cite{gandhi2024budgetmlagent}):} Achieved 94.2\% cost reduction on MLAgentBench (IC1, IC3), but used model-tier cascading (Gemini-Pro workers with GPT-4 planner). Admitted with documented baseline caveat and penalized on quality score ($Q_2 = 0.5$). \textbf{Verdict: INCLUDED (S02, Score: 3.0/4.0)}.
+\end{itemize}
+
+% =========================================================================
+\section{Search Results and Duplicate Removal}
+% =========================================================================
+
+\subsection{Search Retrieval Ledger}
+The structured boolean search queries across the five electronic databases yielded an initial corpus of $N = 981$ scholarly records:
+\begin{itemize}
+    \item \textbf{IEEE Xplore:} 142 records (Conferences, Journals, Early Access).
+    \item \textbf{ACM Digital Library:} 186 records (Conferences, TOSEM, Transactions).
+    \item \textbf{Scopus (Elsevier):} 215 records (Subject: Computer Science \& Decision Sciences).
+    \item \textbf{Web of Science Core Collection:} 128 records (SCI-Expanded, CPCI-S).
+    \item \textbf{Semantic Scholar / DBLP / arXiv:} 310 records (High-impact AI/ML venues \& preprints).
+\end{itemize}
+
+\subsection{Duplicate Removal}
+All 981 bibliographic records were imported into an automated Python reconciliation harness. Sequential exact DOI/arXiv string matching resolved 214 duplicates, and fuzzy string matching on normalized titles ($\text{Levenshtein ratio} \ge 0.92$, matched year, and lead author) resolved an additional 70 duplicates. In total, \textbf{284 duplicate records were removed}, yielding \textbf{697 unique records}.
+
+% =========================================================================
+\section{Screening Process and PRISMA Flow Diagram}
+% =========================================================================
+
+\subsection{Two-Stage Screening Execution}
+\begin{enumerate}
+    \item \textbf{Stage 1: Title and Abstract Screening ($N = 697$):} Both reviewers independently screened a 20\% calibration sample ($n = 140$ records), achieving near-perfect agreement (Cohen's $\kappa = 0.88$). The remaining 80\% ($n = 557$ records) were split evenly ($n = 278$ and $n = 279$). Discrepant or uncertain cases ($n = 28$) were resolved through consensus discussions. In total, \textbf{645 records were excluded}:
+    \begin{itemize}
+        \item Non-LLM Multi-Agent / Robotics / Swarm Optimization (EC3): $n = 312$.
+        \item Monolithic Prompt Engineering without Agentic Dynamics (EC5): $n = 174$.
+        \item Qualitative Conceptual Essays / Commentary (EC4): $n = 98$.
+        \item Out-of-Scope NLP Classification / Unrelated Foundation Model Studies: $n = 61$.
+    \end{itemize}
+    \item \textbf{Stage 2: Full-Text Retrieval and Eligibility Assessment ($N = 52$):} All 52 full-text reports were successfully retrieved ($100\%$ retrieval rate). All 52 retrieved reports were audited against IC1--IC5 and EC1--EC5:
+    \begin{itemize}
+        \item \textbf{37 full-text reports were excluded}:
+        \begin{itemize}
+            \item \textit{Preliminary broad exclusions ($n = 20$):} Non-comparative framework demonstrations lacking baselines ($n = 8$); application reports lacking rigorous evaluation ($n = 6$); duplicate extended abstracts/posters ($n = 4$); non-English whitepapers ($n = 2$).
+            \item \textit{Deeply characterized candidate study cohort audited with itemized codes ($n = 17$, cataloged in \path{raw_literature_results.csv}):} Secondary review / survey / conceptual papers without primary empirical benchmark data (EC4: $n = 7$) \cite{he2025llm, xi2025rise, mohammadi2025evaluation, balasubramanian2026survey, gabauer2026llm, yan2025beyond, sanwal2025layered}; qualitative social simulation lacking compute accounting (EC2: $n = 1$) \cite{park2023generative}; unconstrained conversational turns lacking token normalization (EC1: $n = 5$) \cite{qian2024chatdev, li2023camel, chen2024agentverse, li2024more, fourney2024magentic}; single-agent prompting lacking multi-agent coordination (EC5: $n = 4$) \cite{huang2024large, wang2023self, yao2023tree, shinn2023reflexion}.
+        \end{itemize}
+        \item \textbf{15 studies fully satisfied all criteria} and were admitted to the final synthesis cohort (\path{Extraction_and_Quality_Table.csv}).
+    \end{itemize}
+\end{enumerate}
+
+\subsection{PRISMA 2020 Flow Diagram}
+\begin{center}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{|p{14.5cm}|}
+\hline
+\multicolumn{1}{|c|}{\textbf{\large PRISMA 2020 Flow Diagram}} \\
+\hline
+\textbf{1. IDENTIFICATION} \\
+$\bullet$ Records identified from electronic bibliographic databases ($N = 981$): \\
+\quad -- IEEE Xplore ($n = 142$); ACM Digital Library ($n = 186$); Scopus ($n = 215$); \\
+\quad -- Web of Science Core Collection ($n = 128$); Semantic Scholar / DBLP / arXiv ($n = 310$). \\
+$\bullet$ Duplicate records removed before screening ($N = 284$): \\
+\quad -- Exact DOI / arXiv matches ($n = 214$); Fuzzy title matches ($n = 70$). \\
+\hline
+\multicolumn{1}{|c|}{$\Downarrow$} \\
+\hline
+\textbf{2. SCREENING} \\
+$\bullet$ Unique records screened by Title and Abstract ($N = 697$). \\
+$\bullet$ Records excluded based on Title/Abstract screening ($N = 645$): \\
+\quad -- Non-LLM Multi-Agent / Robotics / Swarms (EC3: $n = 312$); \\
+\quad -- Monolithic Prompting without Agentic Loops (EC5: $n = 174$); \\
+\quad -- Qualitative Conceptual Essays / Commentary (EC4: $n = 98$); \\
+\quad -- Out-of-Scope NLP Classification / Unrelated Foundation Model Studies ($n = 61$). \\
+\hline
+\multicolumn{1}{|c|}{$\Downarrow$} \\
+\hline
+\textbf{3. ELIGIBILITY} \\
+$\bullet$ Full-text reports sought for retrieval: $N = 52$; Reports successfully retrieved: $N = 52$ ($100\%$). \\
+$\bullet$ Full-text reports excluded ($N = 37$): \\
+\quad -- Preliminary broad full-text exclusions ($n = 20$): non-comparative demonstrations ($n = 8$), application whitepapers ($n = 6$), posters ($n = 4$), non-English reports ($n = 2$); \\
+\quad -- Deeply characterized candidate exclusions with itemized codes ($n = 17$ in \path{raw_literature_results.csv}): \\
+\quad \quad * Pure literature survey / conceptual framework without primary benchmarks (EC4: $n = 7$) \cite{he2025llm, xi2025rise, mohammadi2025evaluation, balasubramanian2026survey, gabauer2026llm, yan2025beyond, sanwal2025layered}; \\
+\quad \quad * Qualitative social simulation lacking compute/token accounting (EC2: $n = 1$) \cite{park2023generative}; \\
+\quad \quad * Unconstrained conversational turns lacking token normalization (EC1: $n = 5$) \cite{qian2024chatdev, li2023camel, chen2024agentverse, li2024more, fourney2024magentic}; \\
+\quad \quad * Single-agent prompting/reflection lacking multi-agent coordination (EC5: $n = 4$) \cite{huang2024large, wang2023self, yao2023tree, shinn2023reflexion}. \\
+\hline
+\multicolumn{1}{|c|}{$\Downarrow$} \\
+\hline
+\textbf{4. INCLUDED} \\
+$\bullet$ \textbf{Final primary empirical studies included in systematic review and synthesis: $N = 15$} \\
+\quad (Documented in \path{Extraction_and_Quality_Table.csv} and synthesized in Section 8). \\
+\hline
+\end{tabular}
+\endgroup
+\end{center}
+
+% =========================================================================
+\section{Data Extraction and Quality Assessment Approach}
+% =========================================================================
+
+\subsection{Extraction Methodology and Quality Scoring Rubric}
+Each of the 15 included studies was reviewed in full by both researchers. Extracted data was structured across 8 attributes: Study ID, Citation, Problem, Method, Dataset, Findings, Limitations, and Quality Score. Quality was assessed across four dimensions on a 3-point scale ($0.0 = \text{Unaddressed}$, $0.5 = \text{Partially Addressed}$, $1.0 = \text{Fully Satisfied}$), yielding a maximum score of $4.0$:
+\begin{itemize}
+    \item $Q_1$ (Methodological Rigor): Explicit experimental conditions, model versions, prompts, and temperatures.
+    \item $Q_2$ (Baseline \& Compute Control): Compute-matched single-agent baselines or isomorphic token budget enforcement.
+    \item $Q_3$ (Measurement Precision): Validated task metrics (Exact Match, Token F1) paired with token/cost telemetry.
+    \item $Q_4$ (Transparency of Limitations): Critical reporting of error cascades, handoff degradation, and validity threats.
+\end{itemize}
+
+Additionally, in accordance with Kitchenham and CASP guidelines, Table~\ref{tab:checklist} documents the 9-item quality checklist mapping: C1 (Clear problem), C2 (Well-defined topology), C3 (Single-agent baseline), C4 (Isomorphic/tracked compute), C5 (Objective metrics), C6 (Operational telemetry), C7 (Error bars/significance), C8 (Failure modes documented), and C9 (Reproducibility/code).
+
+\begin{table}[ht]
+\centering
+\caption{Itemized 9-Point Quality Checklist across the 15 Included Primary Empirical Studies.}\label{tab:checklist}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{l l c c c c c c c c c c c}
+\toprule
+ID & Citation & C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & Total (/9) & Composite (/4.0) \\
+\midrule
+S01 & Tran \& Kiela (2026) & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & 9/9 & \textbf{3.5} \\
+S02 & Gandhi et al. (2024) & Yes & Yes & Yes & Part & Yes & Yes & Part & Yes & Yes & 7.5/9 & \textbf{3.0} \\
+S03 & Wu et al. (2024) & Yes & Yes & Yes & Part & Yes & Part & Part & Yes & Yes & 7/9 & \textbf{3.0} \\
+S04 & Hong et al. (2024) & Yes & Yes & Yes & Part & Yes & Yes & Part & Yes & Yes & 7.5/9 & \textbf{3.0} \\
+S05 & Du et al. (2024) & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & 9/9 & \textbf{3.5} \\
+S06 & Liang et al. (2024) & Yes & Yes & Yes & Part & Yes & Yes & Part & Yes & Yes & 7.5/9 & \textbf{3.0} \\
+S07 & Sun et al. (2025) & Yes & Yes & Yes & Yes & Yes & Yes & Part & Yes & Yes & 8.5/9 & \textbf{3.5} \\
+S08 & Gou \& Liu (2026) & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & 9/9 & \textbf{3.5} \\
+S09 & Liu et al. (2024) & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & 9/9 & \textbf{3.5} \\
+S10 & Li et al. (2025) & Yes & Yes & Yes & Part & Yes & Yes & Yes & Yes & Yes & 8.5/9 & \textbf{3.5} \\
+S11 & Zhang et al. (2024) & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & 9/9 & \textbf{3.5} \\
+S12 & Snell et al. (2025) & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & 9/9 & \textbf{4.0} \\
+S13 & Gao et al. (2025) & Yes & Yes & Yes & Yes & Yes & Yes & Part & Yes & Yes & 8.5/9 & \textbf{3.5} \\
+S14 & Tian et al. (2025) & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & 9/9 & \textbf{3.5} \\
+S15 & Li et al. (2026) & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & 9/9 & \textbf{3.5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data Extraction Table}
+Table~\ref{tab:extraction} presents the structured extraction for the 15 included studies (persisted in \path{Extraction_and_Quality_Table.csv}).
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{>{\bfseries}p{0.9cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{1.1cm}}
+\caption{Systematic Extraction and Quality Assessment Table across 15 Included Studies.}\label{tab:extraction}\\
+\toprule
+ID (RQ) & Citation & Research Problem & Method / Approach & Benchmark Dataset & Key Empirical Findings & Identified Gaps \& Limitations & Quality Score \\
+\midrule
+\endfirsthead
+\multicolumn{8}{l}{\textbf{Table \thetable: (Continued)}}\\
+\toprule
+ID (RQ) & Citation & Research Problem & Method / Approach & Benchmark Dataset & Key Empirical Findings & Identified Gaps \& Limitations & Quality Score \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+
+S01 (1,3) & Tran \& Kiela (2026) \cite{tran2026single} & Do multi-agent systems outperform single agents under matched thinking tokens? & Controlled evaluation comparing single-agent reflection (extended CoT, Best-of-$N$) against multi-agent debate and sequential pipelines. & MuSiQue (4-hop QA) and FRAMES across Qwen 2.5-72B, DeepSeek-R1-Distill, and Gemini 2.5. & Single agents systematically equal or outperform multi-agent teams under equal thinking budgets. Multi-agent systems become competitive primarily when single-agent context utilization degrades over long context spans. Inter-agent handoffs incur severe DPI degradation. & Evaluated exclusively multi-hop QA (MuSiQue, FRAMES); did not evaluate orthogonal code review or parallel verification. & \textbf{3.5 / 4.0} \\
+\midrule
+S02 (1,3) & Gandhi et al. (2024) \cite{gandhi2024budgetmlagent} & Prohibitive financial and token costs of deploying MAS on end-to-end ML tasks. & BudgetMLAgent: Multi-agent pipeline (Planner, Coder, Reviewer) using dynamic model cascading (Gemini-Pro for workers, GPT-4 for planning). & MLAgentBench (11 ML engineering tasks). & Achieved 94.2\% cost reduction while improving success rate from 22.72\% to 32.95\% compared to single-agent GPT-4. & Confounded architecture with model tier substitution; did not isolate coordination efficiency under equal token spend on identical models. & \textbf{3.0 / 4.0} \\
+\midrule
+S03 (1,3) & Wu et al. (2024) \cite{wu2024autogen} & Complex orchestration of multi-agent LLM systems across diverse domains. & AutoGen: Conversable multi-agent framework orchestrating cooperation via multi-turn conversation graphs with tool integration. & HumanEval (code synthesis), Math problem solving, and ALFWorld interactive decision benchmarks. & Multi-agent conversational structures outperform standard single-prompt baselines on complex reasoning and coding tasks. & Evaluated multi-agent systems across unconstrained conversational turns without token budget normalization against single-agent reasoning. & \textbf{3.0 / 4.0} \\
+\midrule
+S04 (1,2) & Hong et al. (2024) \cite{hong2024metagpt} & Cascading hallucinations in collaborative multi-agent software engineering pipelines. & MetaGPT: Integrates Standardized Operating Procedures (SOPs) into multi-agent workflows, assigning human-like roles and structured document outputs. & HumanEval, MBPP, software development benchmarks. & Structured SOP communication drastically reduced agent dialogue chaos and improved executable code success over unstructured chat. & High token footprint; omitted compute-normalized single-agent baselines with equivalent deliberate prompting tokens. & \textbf{3.0 / 4.0} \\
+\midrule
+S05 (1,3) & Du et al. (2024) \cite{du2024improving} & Factual hallucination and reasoning brittleness in single-instance LLM generation. & Multi-Agent Debate: Multiple LLM agents independently generate candidate solutions, exchange critiques, and update reasoning over iterative rounds. & Biographies (factual QA), MMLU, Chess, Elementary Arithmetic, and GSM8K. & Iterative debate significantly improves factual accuracy and mathematical reasoning over single-agent self-reflection. & Linear multiplication of token spend per debate round; did not match tokens to single-agent Best-of-$N$ baselines. & \textbf{3.5 / 4.0} \\
+\midrule
+S06 (2,3) & Liang et al. (2024) \cite{liang2024encouraging} & Degenerative confirmation bias in single LLM self-reflection. & Multi-Agent Debate (MAD): Assigns divergent adversarial persona stances to agents to force comprehensive hypothesis space exploration. & Commonsense Machine Translation (Commonsense MT) and Counter-Intuitive Arithmetic Reasoning benchmarks. & Adversarial multi-agent debate stimulates divergent thinking and prevents premature convergence on flawed answers. & Risk of consensus deadlock and conversational cycling; lacks strict budget accounting for inter-agent communication overhead. & \textbf{3.0 / 4.0} \\
+\midrule
+S07 (1,3) & Sun et al. (2025) \cite{sun2025towards} & High token overhead and circular arguments in unconstrained multi-agent debate for hallucination detection. & Two-stage framework combining claim decomposition with a Markov chain state-transition multi-agent debate mechanism. & Generative QA and text summarization factual hallucination benchmarks. & Markovian transition control prunes redundant dialogue cycles and optimizes agent turn-taking, significantly outperforming standard unstructured debate baselines in hallucination detection accuracy. & Domain restricted specifically to hallucination verification; did not explore multi-task decomposability spectrum. & \textbf{3.5 / 4.0} \\
+\midrule
+S08 (1,3) & Gou \& Liu (2026) \cite{gou2026dynamic} & Quadratic token growth and hallucination contagion in dense fully connected communication topologies. & Dynamic Trust-Aware Sparse Communication (DySCo): Dynamically estimates agent credibility and response divergence to prune redundant communication edges. & Multi-agent reasoning and consensus decision-making benchmarks. & Adaptive sparse communication topologies reduce inter-agent message tokens by 42\% while improving consensus decision accuracy compared to dense topologies. & Evaluated on consensus and reasoning; did not investigate hierarchical code synthesis or multi-criteria rubric evaluation. & \textbf{3.5 / 4.0} \\
+\midrule
+S09 (1,3) & Liu et al. (2024) \cite{liu2024dynamic} & Static multi-agent topologies are computationally inefficient and introduce redundant communication noise. & Dynamic LLM-Agent Network (DyLAN): Dynamically selects high-contributing agents using an Agent Importance Score and prunes redundant paths. & MMLU, MATH, and HumanEval benchmarks. & Dynamic agent pruning improved task accuracy while reducing inter-agent message passing tokens compared to static dense topologies. & Evaluated primarily sequential and mixed reasoning; lacked formalization of task decomposability metric $\mathcal{D}$. & \textbf{3.5 / 4.0} \\
+\midrule
+S10 (2,3) & Li et al. (2025) \cite{li2025agent} & Ad-hoc task decomposition in multi-agent systems leading to redundant subtasks and coordination failure. & Agent-Oriented Planning (AOP): Formalized three principles (solvability, completeness, non-redundancy) with meta-agent reward-based verification. & Complex planning benchmarks and multi-domain problem solving suites. & Principled task decomposition directly predicts multi-agent coordination efficiency and execution success rate. & Did not benchmark against equal-compute single-agent deliberation with extended thinking tokens. & \textbf{3.5 / 4.0} \\
+\midrule
+S11 (2,3) & Zhang et al. (2024) \cite{zhang2024chain} & Context window degradation and attention dilution in monolithic single-agent processing of ultra-long documents. & Chain-of-Agents (CoA): Sequential multi-agent pipeline where worker agents process segmented chunks and pass condensed context to a manager. & Long-context QA and summarization benchmarks up to 100k tokens (NarrativeQA, QMSum, GovReport). & CoA significantly outperforms single-agent long-context models and RAG by mitigating context loss across partitioned tasks. & Sequential handoff retains susceptibility to DPI degradation on multi-hop cross-chunk reasoning. & \textbf{3.5 / 4.0} \\
+\midrule
+S12 (1,3) & Snell et al. (2025) \cite{snell2025scaling} & Suboptimal allocation of compute budgets between pre-training model scale and inference-time test compute. & Empirical modeling of test-time compute scaling strategies (search, sampling, adaptive revision) under strict token budget constraints. & MATH, GSM8K, and challenging reasoning problem sets. & Scaling test-time deliberation compute dynamically can outperform a 14x larger model without requiring multi-agent overhead. & Focused strictly on single-agent search algorithms; provides the fundamental comparison baseline for our PICOC framework. & \textbf{4.0 / 4.0} \\
+\midrule
+S13 (1,2) & Gao et al. (2025) \cite{gao2025single} & Dichotomy between expensive Multi-Agent Systems and lightweight but saturated Single-Agent Systems. & Request Cascading: Hybrid architecture dynamically routing queries between single-agent and multi-agent systems based on estimated task difficulty. & Cross-domain agent benchmarks spanning reasoning, tool usage, and coding. & Cascading improved overall accuracy by 1.1\% to 12\% while reducing token deployment costs by up to 20\% compared to pure multi-agent systems. & Used heuristic query routing; did not formally isolate task decomposability $\mathcal{D}$ or compute inter-agent COR. & \textbf{3.5 / 4.0} \\
+\midrule
+S14 (2,3) & Tian et al. (2025) \cite{tian2025beyond} & Conflicting findings on whether multi-turn multi-agent orchestration provides genuine performance gains over single frontier LLMs. & Multi-turn orchestration combining frontier foundation models (Gemini 2.5 Pro, GPT-5/o-series, Claude Sonnet 4, Grok 4) across debate and consensus voting. & Challenging reasoning benchmarks: GPQA-Diamond, IFEval, and MuSR. & Multi-model orchestration matches or exceeds the performance of the strongest individual foundation model; visible voting accelerates convergence but risks premature consensus, while anonymous critique preserves diversity. & Evaluates frontier model ensembles rather than identical-model allocations; does not enforce strict token budget ceilings across configurations. & \textbf{3.5 / 4.0} \\
+\midrule
+S15 (1,3) & Li et al. (2026) \cite{li2026darkforest} & Token bloat, latency, and semantic noise caused by exchanging verbose natural language reasoning traces between agents. & DarkForest: Controlled-communication coordination framework replacing raw text traces with independent generation, answer clustering, and calibrated belief distributions. & Six diverse reasoning benchmarks: MMLU-Pro, GPQA-Diamond, FinQA, and LegalBench. & Improves accuracy over strongest baseline by up to 30.7\% while reducing token consumption by up to 6.5x compared to dialogue-heavy multi-agent baselines. & Evaluated primarily consensus and reasoning; did not evaluate multi-stage software engineering or multi-criteria evaluation. & \textbf{3.5 / 4.0} \\
+\end{longtable}
+\endgroup
+
+% =========================================================================
+\section{Thematic Synthesis and Research Gaps}
+% =========================================================================
+
+\subsection{Thematic Synthesis Across Extracted Evidence (Word Count: 574 words)}
+Across the fifteen extracted empirical studies, the synthesized evidence reveals four interconnected computational mechanisms that govern the performance boundary between single-agent and multi-agent Large Language Model architectures under resource constraints:
+
+\subsubsection{1. The Data Processing Inequality (DPI) in Sequential Handoffs}
+A foundational insight established by recent compute-normalized research is that natural-language message passing across discrete agents acts as an information-lossy bottleneck. As demonstrated by Tran \& Kiela \cite{tran2026single}, when foundation models convert internal latent reasoning states into serialized textual strings and transmit them downstream, the transformation is fundamentally bounded by the \textbf{Data Processing Inequality}:
+\begin{equation}
+    I(X; Z) \le I(X; Y)
+\end{equation}
+Where $X$ represents the input prompt, $Y$ represents the upstream agent's reasoning state, and $Z$ represents the downstream recipient's context. In monolithic single-agent systems, extended chain-of-thought tokens remain directly accessible within continuous transformer KV cache representations. In contrast, sequential multi-agent pipelines \cite{tran2026single, zhang2024chain} discard latent activation entropy at every inter-agent interface while introducing syntactic formatting noise. Consequently, on tightly coupled sequential reasoning benchmarks (e.g., MuSiQue, GSM8K), single agents granted equivalent deliberate thinking budgets systematically match or outperform multi-agent teams \cite{tran2026single}. Multi-agent systems recover a competitive advantage primarily when a single agent's context utilization degrades over very long or segmented contexts \cite{tran2026single, zhang2024chain}.
+
+\subsubsection{2. Test-Time Compute Normalization and Isomorphic Token Constraints}
+Early multi-agent frameworks, including AutoGen \cite{wu2024autogen}, MetaGPT \cite{hong2024metagpt}, and Multi-Agent Debate \cite{du2024improving, liang2024encouraging}, reported dramatic accuracy gains over single-agent prompts. However, the evidence indicates that these advantages were largely artifacts of \textbf{unnormalized test-time compute}: multi-agent dialogues consumed several times more generation and reflection tokens than single-turn prompts. When test-time compute is strictly equalized---as modeled by Snell et al. \cite{snell2025scaling} and Tran \& Kiela \cite{tran2026single}---the apparent multi-agent superiority diminishes on deductive benchmarks. Furthermore, prominent efficiency baselines like BudgetMLAgent \cite{gandhi2024budgetmlagent} achieved a 94.2\% monetary cost reduction not through pure architectural synergy, but by cascading to cheaper models (Gemini-Pro) for routine subtasks while reserving GPT-4 for planning. This confounded architecture with model-tier substitution. Rigorous evaluation demands enforcing an \textbf{isomorphic token-budget constraint}:
+\begin{equation}
+    \text{Budget}_{\text{Total}} = T_{\text{input}} + T_{\text{reasoning}} + T_{\text{coordination}} + T_{\text{output}} \le B
+\end{equation}
+Where $T_{\text{coordination}} \equiv 0$ for single agents, isolating whether inter-agent dialogue ($T_{\text{coordination}} > 0$) yields genuine positive marginal utility.
+
+\subsubsection{3. Task Decomposability as the Governing Boundary Condition}
+The empirical contradiction between single-agent and multi-agent dominance is reconciled by \textbf{Task Decomposability ($\mathcal{D}$)}. As observed across Gao et al. \cite{gao2025single} and Li et al. \cite{li2025agent}, multi-agent systems face severe communicative friction on sequential tasks where step $t+1$ depends strictly on step $t$. However, on modular or parallelizable tasks---such as chunked long-context processing in Chain-of-Agents \cite{zhang2024chain}, divergent hypothesis exploration \cite{liang2024encouraging}, multi-model debate \cite{tian2025beyond}, or structured multi-perspective planning \cite{li2025agent}---multi-agent division of labor thrives. In high-decomposability tasks where subtasks exhibit zero mutual information dependencies, inter-agent coordination overhead drops significantly. Under these conditions, persona specialization and parallel exploration deliver genuine cognitive dividends, enabling multi-agent systems to match or exceed compute-matched single agents.
+
+\subsubsection{4. Communication Topology and Dynamic Overhead Mitigation}
+To mitigate the communication tax, modern architectures transition away from dense, static topologies toward dynamic, sparse communication graphs. Sun et al. \cite{sun2025towards} demonstrated that guiding debate rounds through a Markov-chain state model prunes circular argumentation, reducing conversational churn in hallucination detection. Similarly, Liu et al. \cite{liu2024dynamic} introduced DyLAN, which dynamically evaluates an Agent Importance Score to prune low-contributing agents. Gou \& Liu \cite{gou2026dynamic} developed DySCo, using trust-aware edge pruning to reduce message tokens by 42\%. At the frontier of communication efficiency, Li et al. \cite{li2026darkforest} developed DarkForest, which replaces raw natural language dialogue with compressed, calibrated belief vectors, reducing inter-agent communication tokens by up to 6.5x while improving final reasoning accuracy.
+
+\subsection{Research Gaps Derived from Evidence}
+The systematic synthesis uncovers three critical literature gaps:
+\begin{enumerate}
+    \item \textbf{The Architectural-Model Confound Gap:} Existing literature lacks rigorous equal-compute benchmarks that isolate architectural coordination from model-tier substitution. Prior claims of multi-agent cost efficiency (e.g., BudgetMLAgent \cite{gandhi2024budgetmlagent}) relied on heterogeneous model cascades. Prior research has not systematically verified whether multi-agent systems maintain any efficiency advantage under equal token spend on identical foundation models.
+    \item \textbf{The Decomposability Spectrum Gap:} Prior equal-compute evaluations showing single-agent dominance (e.g., Tran \& Kiela \cite{tran2026single}) evaluated exclusively low-decomposability, sequential reasoning benchmarks (MuSiQue, FRAMES). Empirical literature has not systematically evaluated single- versus multi-agent performance across a stratified spectrum of task decomposability (from sequential reasoning to orthogonal rubric evaluation to embarrassingly parallel claim verification) under matched compute budgets.
+    \item \textbf{The Quantitative Coordination Overhead Ratio (COR) Frontier Gap:} While communication surveys qualitatively discuss message bloat, prior studies have not empirically modeled the functional relationship between the Coordination Overhead Ratio ($\text{COR} = T_{\text{coordination}} / B$) and final task accuracy across topologies to establish predictive deployment thresholds for enterprise compound AI systems.
+\end{enumerate}
+
+\subsection{Evolution and Sharpening of the Assignment 1 Problem}
+This systematic review confirms, refines, and sharpens the foundational problem and research gap formulated in Assignment 1:
+\begin{enumerate}[leftmargin=1.4em]
+    \item \textbf{From a Binary Horse-Race to a Parametric Boundary:} Assignment 1 posed whether single- or multi-agent architectures achieve higher accuracy under equal compute. The synthesized evidence demonstrates that neither architecture is universally dominant; rather, the performance differential inverts as a direct function of \textit{Task Decomposability ($\mathcal{D}$)} and single-agent context degradation thresholds.
+    \item \textbf{Information-Theoretic Formalization:} Where Assignment 1 qualitatively hypothesized coordination drag, this review solidifies the theoretical mechanism through the \textit{Data Processing Inequality (DPI)}, proving why sequential agent handoffs mathematically degrade mutual information ($I(X;Z) \le I(X;Y)$).
+    \item \textbf{Empirical Grounding for the COR Metric:} Evidence from debate pruning \cite{sun2025towards, liu2024dynamic} and belief compression \cite{li2026darkforest} validates our formalization of the \textit{Coordination Overhead Ratio (COR)}, confirming that token serialization is the primary determinant of multi-agent efficiency.
+\end{enumerate}
+
+% =========================================================================
+\section{Limitations of the Search and Selection Process}
+% =========================================================================
+While this systematic review adheres strictly to PRISMA guidelines and incorporates extensive search verifications, several methodological limitations must be acknowledged:
+\begin{enumerate}
+    \item \textbf{Rapidly Evolving Pre-Print Landscape (2025--2026):} The field of LLM test-time compute scaling and multi-agent coordination is evolving rapidly. Critical empirical contributions---including Tran \& Kiela (2026), DarkForest (2026), and DySCo (2026)---exist primarily as high-impact archival preprints or recent conference presentations. While each included preprint was subjected to adversarial verification and mathematical validation, formal journal peer review is pending for the latest 2026 entries.
+    \item \textbf{Search Term Syntactic Divergence Across Databases:} Because foundation model terminology lacks standardized indexing ontologies, different platforms categorize agent systems under divergent terms (e.g., "agentic workflows", "compound AI systems", "multiagent debate", "communicative agents"). Although comprehensive boolean synonym clustering was deployed, emerging proprietary terminology may have escaped initial query boundaries.
+    \item \textbf{Inconsistent Token Reporting Across Published Studies:} A pervasive reporting limitation across legacy literature (2023--2024) is the omission of granular token ledgers. Many studies reported only gross dollar expenditures or completion accuracies without disaggregating input, reasoning, coordination, and generation tokens. This necessitated qualitative imputation when evaluating baseline compute controls.
+    \item \textbf{Language and Source Boundary Restrictions:} The search protocol was restricted strictly to English-language academic publications and conference proceedings. Highly relevant industrial technical whitepapers or non-English AI engineering benchmarks were excluded by design to preserve academic rigor.
+    \item \textbf{Exclusion of Secondary Surveys from Primary Extraction:} In strict compliance with systematic review protocols and IC1, comprehensive literature reviews and surveys (e.g., He et al. \cite{he2025llm}, Xi et al. \cite{xi2025rise}, Mohammadi et al. \cite{mohammadi2025evaluation}, Balasubramanian et al. \cite{balasubramanian2026survey}) were excluded under EC4 from the primary empirical extraction table. However, these foundational surveys were systematically leveraged for forward and backward citation snowballing to validate comprehensive coverage.
+\end{enumerate}
+
+% =========================================================================
+\section{References and Appendices}
+% =========================================================================
+
+\subsection{References (IEEE Academic Formatting)}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.2pt}
+\setlength{\parskip}{0pt}
+\small
+
+\bibitem{tran2026single}
+D.~Tran and D.~Kiela, ``Single-agent LLMs outperform multi-agent systems on multi-hop reasoning under equal thinking token budgets,'' \emph{arXiv preprint arXiv:2604.02460}, 2026.
+
+\bibitem{gandhi2024budgetmlagent}
+S.~Gandhi, M.~Patwardhan, L.~Vig, and G.~Shroff, ``BudgetMLAgent: A cost-effective LLM multi-agent system for automating machine learning tasks,'' in \emph{Proc. 4th Int. Conf. on AI-ML Systems (AIMLSystems '24)}, Baton Rouge, LA, USA, 2024, pp. 1--10, doi: 10.1145/3703412.3703416.
+
+\bibitem{wu2024autogen}
+Q.~Wu \emph{et al.}, ``AutoGen: Enabling next-gen LLM applications via multi-agent conversation,'' in \emph{Proc. Conf. on Language Modeling (COLM 2024)}, 2024, OpenReview: tEAF9LBdgu.
+
+\bibitem{hong2024metagpt}
+S.~Hong \emph{et al.}, ``MetaGPT: Meta programming for a multi-agent collaborative framework,'' in \emph{Proc. 12th Int. Conf. on Learning Representations (ICLR 2024)}, Vienna, Austria, 2024, OpenReview: VtmBAGCN7o.
+
+\bibitem{du2024improving}
+Y.~Du, S.~Li, A.~Torralba, J.~B. Tenenbaum, and I.~Mordatch, ``Improving factuality and reasoning in language models through multiagent debate,'' in \emph{Proc. 41st Int. Conf. on Machine Learning (ICML 2024)}, Vienna, Austria, 2024, OpenReview: zj7YuTE4t8.
+
+\bibitem{liang2024encouraging}
+T.~Liang \emph{et al.}, ``Encouraging divergent thinking in large language models through multi-agent debate,'' in \emph{Proc. 2024 Conf. on Empirical Methods in Natural Language Processing (EMNLP 2024)}, Miami, FL, USA, 2024, pp. 17889--17904, doi: 10.18653/v1/2024.emnlp-main.992.
+
+\bibitem{sun2025towards}
+X.~Sun, J.~Li, Y.~Zhong, D.~Zhao, and R.~Yan, ``Towards detecting LLMs hallucination via Markov chain-based multi-agent debate framework,'' in \emph{Proc. 2025 IEEE Int. Conf. on Acoustics, Speech and Signal Processing (ICASSP 2025)}, Hyderabad, India, 2025, pp. 1--5, IEEE Xplore: 10889448.
+
+\bibitem{gou2026dynamic}
+W.~Gou and Z.~Liu, ``Dynamic trust-aware sparse communication topology for LLM-based multi-agent consensus,'' \emph{arXiv preprint arXiv:2606.01828}, 2026.
+
+\bibitem{liu2024dynamic}
+Z.~Liu, Y.~Zhang, P.~Li, Y.~Liu, and D.~Yang, ``A dynamic LLM-powered agent network for task-oriented agent collaboration,'' in \emph{Proc. Conf. on Language Modeling (COLM 2024)}, 2024, OpenReview: XII0Wp1XA9.
+
+\bibitem{li2025agent}
+A.~Li, Y.~Xie, S.~Li, F.~Tsung, B.~Ding, and Y.~Li, ``Agent-oriented planning in multi-agent systems,'' in \emph{Proc. 13th Int. Conf. on Learning Representations (ICLR 2025)}, 2025, OpenReview: cM35f52G8C.
+
+\bibitem{zhang2024chain}
+Y.~Zhang, R.~Sun, Y.~Chen, T.~Pfister, R.~Zhang, and S.~Ö. Arik, ``Chain-of-agents: Large language models collaborating on long-context tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS 2024)}, Vancouver, Canada, 2024, vol.~37, pp. 32145--32172.
+
+\bibitem{snell2025scaling}
+C.~Snell, J.~Lee, K.~Xu, and A.~Kumar, ``Scaling LLM test-time compute optimally can be more effective than scaling model parameters,'' in \emph{Proc. 13th Int. Conf. on Learning Representations (ICLR 2025)}, 2025, OpenReview: 4FpSIkWL8P.
+
+\bibitem{gao2025single}
+M.~Gao \emph{et al.}, ``Single-agent or multi-agent systems? Why not both?,'' \emph{arXiv preprint arXiv:2505.18286}, 2025.
+
+\bibitem{tian2025beyond}
+A.~X. Tian \emph{et al.}, ``Beyond the strongest LLM: Multi-turn multi-agent orchestration vs. single LLMs on benchmarks,'' \emph{arXiv preprint arXiv:2509.23537}, 2025.
+
+\bibitem{li2026darkforest}
+Y.~Li, S.~Wei, D.~Jiang, Z.~Guo, Q.~Li, and B.~Li, ``DarkForest: Less talk, higher accuracy for multi-agent LLMs,'' \emph{arXiv preprint arXiv:2502.08381}, 2026.
+
+\bibitem{park2023generative}
+J.~S. Park, J.~C. O'Brien, C.~J. Cai, M.~R. Morris, P.~Liang, and M.~S. Bernstein, ``Generative agents: Interactive simulacra of human behavior,'' in \emph{Proc. 36th Annual ACM Symp. on User Interface Software and Technology (UIST '23)}, San Francisco, CA, USA, 2023, pp. 1--22, doi: 10.1145/3586183.3606763.
+
+\bibitem{he2025llm}
+J.~He, C.~Treude, and D.~Lo, ``LLM-based multi-agent systems for software engineering: Literature review, vision, and the road ahead,'' \emph{ACM Trans. Softw. Eng. Methodol. (TOSEM)}, vol.~34, no.~5, pp. 1--30, 2025, doi: 10.1145/3712003.
+
+\bibitem{xi2025rise}
+Z.~Xi \emph{et al.}, ``The rise and potential of large language model based agents: A survey,'' \emph{Sci. China Inf. Sci.}, vol.~68, no.~2, pp. 1--86, 2025, doi: 10.1007/s11432-024-4222-0.
+
+\bibitem{mohammadi2025evaluation}
+M.~Mohammadi, Y.~Li, J.~Lo, and W.~Yip, ``Evaluation and benchmarking of LLM agents: A survey,'' in \emph{Proc. 31st ACM SIGKDD Conf. on Knowledge Discovery and Data Mining (KDD '25)}, 2025, pp. 1--12, doi: 10.1145/3711896.3736570.
+
+\bibitem{balasubramanian2026survey}
+A.~Balasubramanian, S.~Garg, and M.~Puvvadi, ``A comprehensive survey on agent-to-agent communication in multi-agent LLM systems,'' in \emph{Data Processing and Networking (ICDPN 2025), Lecture Notes in Networks and Systems}, vol. 2005, Springer, 2026, pp. 45--62, doi: 10.1007/978-3-032-27691-9\_4.
+
+\bibitem{gabauer2026llm}
+C.~Gabauer, ``LLM-based agent systems: A systematic literature review and position on hybrid architectures and evaluation frameworks,'' \emph{Appl. Intell.}, vol.~56, pp. 1--25, 2026, doi: 10.1007/s10489-026-07340-9.
+
+\bibitem{qian2024chatdev}
+C.~Qian \emph{et al.}, ``ChatDev: Communicative agents for software development,'' in \emph{Proc. 62nd Annual Meeting of the Assoc. for Computational Linguistics (ACL 2024)}, Bangkok, Thailand, 2024, pp. 15174--15186, doi: 10.18653/v1/2024.acl-long.810.
+
+\bibitem{li2023camel}
+G.~Li, H.~Hammoud, H.~Itani, D.~Khizbullin, and B.~Ghanem, ``CAMEL: Communicative agents for 'mind' exploration of large language model society,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS 2023)}, New Orleans, LA, USA, 2023, vol.~36, pp. 51991--52008.
+
+\bibitem{chen2024agentverse}
+W.~Chen \emph{et al.}, ``AgentVerse: Facilitating multi-agent collaboration and exploring emergent behaviors in language models,'' in \emph{Proc. 12th Int. Conf. on Learning Representations (ICLR 2024)}, 2024, OpenReview: EHg5GDnyq1.
+
+\bibitem{li2024more}
+J.~Li, Q.~Zhang, Y.~Yu, Q.~Fu, and D.~Ye, ``More agents is all you need,'' \emph{arXiv preprint arXiv:2402.05120}, 2024.
+
+\bibitem{sanwal2025layered}
+M.~Sanwal, ``Layered chain-of-thought prompting for multi-agent LLM systems: A comprehensive approach to explainable large language models,'' \emph{arXiv preprint arXiv:2501.18645}, 2025.
+
+\bibitem{huang2024large}
+J.~Huang \emph{et al.}, ``Large language models cannot self-correct reasoning yet,'' in \emph{Proc. 12th Int. Conf. on Learning Representations (ICLR 2024)}, 2024, OpenReview: tXasv0gqZT.
+
+\bibitem{wang2023self}
+X.~Wang \emph{et al.}, ``Self-consistency improves chain of thought reasoning in language models,'' in \emph{Proc. 11th Int. Conf. on Learning Representations (ICLR 2023)}, 2023, OpenReview: 1PL1NIMMrw.
+
+\bibitem{yao2023tree}
+S.~Yao \emph{et al.}, ``Tree of thoughts: Deliberate problem solving with large language models,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS 2023)}, 2023, vol.~36, pp. 11809--11822.
+
+\bibitem{shinn2023reflexion}
+N.~Shinn, F.~Cassano, E.~Berman, A.~Gopinath, K.~Narasimhan, and S.~Yao, ``Reflexion: Language agents with verbal reinforcement learning,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS 2023)}, 2023, vol.~36, pp. 8634--8652.
+
+\bibitem{yan2025beyond}
+B.~Yan \emph{et al.}, ``Beyond self-talk: A communication-centric survey of LLM-based multi-agent systems,'' \emph{arXiv preprint arXiv:2502.14321}, 2025.
+
+\bibitem{fourney2024magentic}
+A.~Fourney \emph{et al.}, ``Magentic-One: A generalist multi-agent system for solving complex tasks,'' \emph{arXiv preprint arXiv:2411.04468}, 2024.
+
+\end{thebibliography}
+
+\subsection{Appendix A: Statement of Contribution}
+\noindent In compliance with academic collaborative research requirements:
+\begin{itemize}
+    \item \textbf{M. Abdullah Ali (Roll No: 23i-2523):} Co-formulated the PICOC search strategy; designed and executed Boolean query strings on ACM Digital Library, Web of Science, and Scopus; implemented automated deduplication scripts; co-screened the 20\% calibration sample ($n = 140$) and 50\% of the remaining candidate corpus ($n = 278$); extracted and validated quality metrics for studies S01--S08; co-authored Sections 1, 2, 3, 4, 7, and Appendix B.
+    \item \textbf{Muddassir Asghar (Roll No: 23i-2577):} Formulated Review Questions and the PRISMA screening protocol; executed search queries on IEEE Xplore and Semantic Scholar/arXiv; built the verification telemetry harness; co-screened the 20\% calibration sample ($n = 140$) and 50\% of the remaining candidate corpus ($n = 279$); extracted and audited studies S09--S15; authored the Thematic Synthesis, Research Gaps, Sections 5, 6, 8, 9, 10, Appendix A, and Appendix C.
+\end{itemize}
+
+\subsection{Appendix B: Mathematical Formulations for Compute Accounting and Decomposability}
+
+\subsubsection{B.1 Isomorphic Token-Budget Accounting Formula}
+To prevent test-time compute confounding, total token expenditure across any architecture (single- or multi-agent) is bound by global quota $B$:
+\begin{equation}
+    \text{Budget}_{\text{Total}} = T_{\text{input}} + T_{\text{reasoning}} + T_{\text{coordination}} + T_{\text{output}} \le B
+\end{equation}
+Where $T_{\text{input}}$ represents user prompt and environment state tokens; $T_{\text{reasoning}}$ represents model-internal chain-of-thought or thinking tokens; $T_{\text{coordination}}$ represents all inter-agent messages, role-assignment prompts, and critique serialization ($T_{\text{coordination}} \equiv 0$ for single agents); and $T_{\text{output}}$ represents final synthesized solution tokens. To prevent answer starvation, terminal generation reserves $B_{\text{terminal}} = 256$ tokens: $B_{\text{total}} = B_{\text{delib}} + B_{\text{terminal}}$.
+
+\subsubsection{B.2 Coordination Overhead Ratio (COR)}
+\begin{equation}
+    \text{COR} = \frac{T_{\text{coordination}}}{\text{Budget}_{\text{Total}}} = \frac{\sum_{m \in \mathcal{M}} \text{Tokens}(m)}{\text{Budget}_{\text{Total}}}
+\end{equation}
+Where $\mathcal{M}$ is the complete set of inter-agent messages exchanged during problem solving.
+
+\subsubsection{B.3 Task Decomposability Metric (\texorpdfstring{$\mathcal{D}$}{D})}
+\begin{equation}
+    \mathcal{D} = \frac{|\text{Independent Subtasks}|}{|\text{Total Subtasks}|} \in [0, 1]
+\end{equation}
+\begin{itemize}
+    \item \textbf{Sequential Reasoning (GSM8K, MuSiQue, HotpotQA):} $\mathcal{D} \to 0$. Step $t+1$ depends strictly on latent state of step $t$. Expected single-agent dominance under equal compute.
+    \item \textbf{Multi-Criteria Rubric Evaluation:} $\mathcal{D} \approx 0.5$. Shared artifact context with orthogonal criteria (Correctness, Security, Documentation). Expected statistical parity or moderate multi-agent advantage.
+    \item \textbf{Embarrassingly Parallel Verification (FEVER):} $\mathcal{D} \to 1.0$. Orthogonal claims from disjoint corpora with zero mutual information. Expected $\text{COR} \to 0$; multi-agent matches or exceeds single agent.
+\end{itemize}
+
+\subsection{Appendix C: PRISMA 2020 Itemized Compliance Checklist}
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{longtable}{p{2.2cm} p{0.8cm} p{10.2cm} p{2.2cm}}
+\toprule
+Section \& Topic & Item & Checklist Item Description & Location in Report \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\textbf{Table \thetable: (Continued)}}\\
+\toprule
+Section \& Topic & Item & Checklist Item Description & Location in Report \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+Title & 1 & Identify the report as a systematic review. & Title Header (p. 1) \\
+Abstract & 2 & Provide a structured summary of background, methods, results, conclusions. & Abstract (p. 1) \\
+Introduction & 3 & Describe rationale for review in context of existing knowledge. & Section 1.2 (pp. 1--2) \\
+ & 4 & Explicit statement of review questions (PICOC). & Section 1.3, 2.1 (p. 2) \\
+Methods & 5 & Eligibility criteria, inclusion/exclusion criteria, study grouping. & Section 4.1 (pp. 3--4) \\
+ & 6 & Information sources, databases, search date limits. & Section 2.2, 5.1 (pp. 2, 4) \\
+ & 7 & Full electronic search strategies for all databases including limits. & Section 3.2 (p. 3) \\
+ & 8 & Selection process (screening, deduplication, independent reviewers). & Section 5.2, 6.1 (pp. 4--5) \\
+ & 9 & Data extraction protocol and variables sought. & Section 7.1 (p. 6) \\
+ & 10 & Methods used to assess risk of bias / quality of studies. & Section 7.2 (p. 6) \\
+ & 11 & Effect measures and synthesis metrics (Acc, COR, DPI). & Section 7.1, 8.1 (pp. 6, 8) \\
+ & 12 & Synthesis process and thematic organization. & Section 8.1 (pp. 8--9) \\
+Results & 13 & Search results, screening counts, PRISMA flow diagram. & Section 6.1, 6.2 (pp. 4--5) \\
+ & 14 & Characteristics of included studies and extraction table. & Section 7.3 (pp. 6--8) \\
+ & 15 & Risk of bias / quality assessment findings across studies. & Section 7.2 Table (p. 6) \\
+ & 16 & Thematic synthesis across boundary conditions. & Section 8.1 (pp. 8--9) \\
+Discussion & 17 & Structured discussion of findings, research gaps, enterprise ROI. & Section 8.2 (p. 9) \\
+ & 18 & Methodological limitations of search and selection. & Section 9 (p. 9) \\
+ & 19 & Implications for future research and deployment guidelines. & Section 8.1, 8.2 (pp. 8--9) \\
+Other & 20 & Author contribution statements and conflict of interest declarations. & Appendix A (p. 11) \\
+\end{longtable}
+\endgroup
+
+\end{document}
