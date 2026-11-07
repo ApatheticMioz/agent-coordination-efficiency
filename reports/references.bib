@@ -7,7 +7,8 @@
 % =============================================================================
 
 % -----------------------------------------------------------------------------
-% PART 1: 15 PRIMARY INCLUDED EMPIRICAL STUDIES (S01 -- S15)
+% PART 1: 15 PRIMARY INCLUDED STUDIES (S01 -- S15)
+% (Includes 14 Empirical Evaluations and 1 Systematic Review per Section 3.6 Mandate)
 % -----------------------------------------------------------------------------
 
 @article{tran2026single,
@@ -16,7 +17,7 @@
   journal   = {arXiv preprint arXiv:2604.02460},
   year      = {2026},
   url       = {https://arxiv.org/abs/2604.02460},
-  note      = {Evaluated on MuSiQue and FRAMES across Qwen 2.5-72B, DeepSeek-R1-Distill, and Gemini 2.5}
+  note      = {Evaluated on MuSiQue and FRAMES across Qwen3, DeepSeek-R1-Distill-Llama, and Gemini 2.5}
 }
 
 @inproceedings{gandhi2024budgetmlagent,
@@ -27,7 +28,7 @@
   month     = oct,
   address   = {Baton Rouge, LA, USA},
   publisher = {ACM},
-  pages     = {1--10},
+  pages     = {Article 4, 1--10},
   doi       = {10.1145/3703412.3703416},
   url       = {https://dl.acm.org/doi/10.1145/3703412.3703416}
 }
@@ -93,7 +94,7 @@
   journal   = {arXiv preprint arXiv:2606.01828},
   year      = {2026},
   url       = {https://arxiv.org/abs/2606.01828},
-  note      = {DySCo framework for adaptive sparse interaction graphs}
+  note      = {DySCo framework: dynamically estimates agent credibility to prune redundant message edges}
 }
 
 @inproceedings{liu2024dynamic,
@@ -125,13 +126,17 @@
   note      = {arXiv:2406.02818}
 }
 
-@inproceedings{snell2025scaling,
-  author    = {Snell, Charlie and Lee, Jaehoon and Xu, Kelvin and Kumar, Aviral},
-  title     = {Scaling {LLM} Test-Time Compute Optimally Can Be More Effective Than Scaling Model Parameters},
-  booktitle = {Proceedings of the 13th International Conference on Learning Representations (ICLR 2025)},
-  year      = {2025},
-  url       = {https://openreview.net/forum?id=4FpSIkWL8P},
-  note      = {arXiv:2408.03314}
+@article{gabauer2026llm,
+  author    = {Gabauer, C.},
+  title     = {{LLM}-Based Agent Systems: A Systematic Literature Review and Position on Hybrid Architectures and Evaluation Frameworks},
+  journal   = {Applied Intelligence},
+  volume    = {56},
+  pages     = {Article 325},
+  year      = {2026},
+  publisher = {Springer},
+  doi       = {10.1007/s10489-026-07340-9},
+  url       = {https://link.springer.com/article/10.1007/s10489-026-07340-9},
+  note      = {Included systematic review satisfying Section 3.6 mandate: PRISMA-based synthesis of 30 agent publications}
 }
 
 @article{gao2025single,
@@ -155,15 +160,24 @@
 @article{li2026darkforest,
   author    = {Li, Yi and Wei, Songtao and Jiang, Dongming and Guo, Zhichun and Li, Qiannan and Li, Bingzhe},
   title     = {DarkForest: Less Talk, Higher Accuracy for Multi-Agent {LLMs}},
-  journal   = {arXiv preprint arXiv:2502.08381},
+  journal   = {arXiv preprint arXiv:2605.25188},
   year      = {2026},
-  url       = {https://arxiv.org/abs/2502.08381},
+  url       = {https://arxiv.org/abs/2605.25188},
   note      = {Evaluated on MMLU-Pro, GPQA-Diamond, FinQA, and LegalBench; up to 6.5x token reduction}
 }
 
 % -----------------------------------------------------------------------------
 % PART 2: 17 AUDITED & EXCLUDED BACKGROUND STUDIES (E16 -- E32)
 % -----------------------------------------------------------------------------
+
+@inproceedings{snell2025scaling,
+  author    = {Snell, Charlie and Lee, Jaehoon and Xu, Kelvin and Kumar, Aviral},
+  title     = {Scaling {LLM} Test-Time Compute Optimally Can Be More Effective Than Scaling Model Parameters},
+  booktitle = {Proceedings of the 13th International Conference on Learning Representations (ICLR 2025)},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=4FpSIkWL8P},
+  note      = {Excluded under IC1/IC2: Pure single-agent search scaling; retained as theoretical Comparison (C) anchor}
+}
 
 @inproceedings{park2023generative,
   author    = {Park, Joon Sung and O'Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},
@@ -173,7 +187,7 @@
   month     = oct,
   address   = {San Francisco, CA, USA},
   publisher = {ACM},
-  pages     = {1--22},
+  pages     = {Article 2, 1--22},
   doi       = {10.1145/3586183.3606763},
   url       = {https://dl.acm.org/doi/10.1145/3586183.3606763},
   note      = {Excluded under EC2: Qualitative social simulation lacking quantitative compute accounting}
@@ -185,12 +199,12 @@
   journal   = {ACM Transactions on Software Engineering and Methodology (TOSEM)},
   volume    = {34},
   number    = {5},
-  pages     = {1--30},
+  pages     = {Article 15, 1--30},
   year      = {2025},
   publisher = {ACM},
   doi       = {10.1145/3712003},
   url       = {https://dl.acm.org/doi/10.1145/3712003},
-  note      = {Excluded under EC4: Secondary literature review without primary experimental data}
+  note      = {Secondary software engineering literature review used for citation snowballing}
 }
 
 @article{xi2025rise,
@@ -199,12 +213,12 @@
   journal   = {Science China Information Sciences},
   volume    = {68},
   number    = {2},
-  pages     = {1--86},
+  pages     = {Article 120101},
   year      = {2025},
   publisher = {Springer},
   doi       = {10.1007/s11432-024-4222-0},
   url       = {https://link.springer.com/article/10.1007/s11432-024-4222-0},
-  note      = {Excluded under EC4: Comprehensive secondary survey}
+  note      = {Comprehensive secondary survey used for citation snowballing}
 }
 
 @inproceedings{mohammadi2025evaluation,
@@ -213,10 +227,10 @@
   booktitle = {Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '25)},
   year      = {2025},
   publisher = {ACM},
-  pages     = {1--12},
+  pages     = {Article 120, 1--12},
   doi       = {10.1145/3711896.3736570},
   url       = {https://dl.acm.org/doi/10.1145/3711896.3736570},
-  note      = {Excluded under EC4: Secondary benchmarking survey}
+  note      = {Secondary benchmarking survey used for citation snowballing}
 }
 
 @inproceedings{balasubramanian2026survey,
@@ -228,20 +242,7 @@
   pages     = {45--62},
   doi       = {10.1007/978-3-032-27691-9_4},
   url       = {https://link.springer.com/chapter/10.1007/978-3-032-27691-9_4},
-  note      = {Excluded under EC4: Communication survey}
-}
-
-@article{gabauer2026llm,
-  author    = {Gabauer, C.},
-  title     = {{LLM}-Based Agent Systems: A Systematic Literature Review and Position on Hybrid Architectures and Evaluation Frameworks},
-  journal   = {Applied Intelligence},
-  volume    = {56},
-  pages     = {1--25},
-  year      = {2026},
-  publisher = {Springer},
-  doi       = {10.1007/s10489-026-07340-9},
-  url       = {https://link.springer.com/article/10.1007/s10489-026-07340-9},
-  note      = {Excluded under EC4: Systematic literature review}
+  note      = {Communication survey used for citation snowballing}
 }
 
 @inproceedings{qian2024chatdev,
@@ -302,7 +303,7 @@
   booktitle = {Proceedings of the 12th International Conference on Learning Representations (ICLR 2024)},
   year      = {2024},
   url       = {https://openreview.net/forum?id=tXasv0gqZT},
-  note      = {Excluded under EC5: Evaluates single-model intrinsic self-correction without multi-agent coordination}
+  note      = {Excluded under EC1: Evaluates multi-agent debate vs self-correction without equal token budget controls}
 }
 
 @inproceedings{wang2023self,
@@ -342,7 +343,7 @@
   journal   = {arXiv preprint arXiv:2502.14321},
   year      = {2025},
   url       = {https://arxiv.org/abs/2502.14321},
-  note      = {Excluded under EC4: Communication-centric survey paper}
+  note      = {Excluded under EC4: Communication-centric survey paper used for snowballing}
 }
 
 @article{fourney2024magentic,
