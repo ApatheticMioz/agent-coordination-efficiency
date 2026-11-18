@@ -4,7 +4,7 @@ from __future__ import annotations
 import ast, collections, json, random, re, string, subprocess, sys, tempfile
 from typing import Optional
 
-FINAL_RE = re.compile(r"FINAL ANSWER\s*:\s*", re.I)
+FINAL_RE = re.compile(r"FINAL ANSWER\s*[:\-]?\s*", re.I)
 
 
 def after_marker(text):
@@ -38,6 +38,9 @@ class GSM8K(Task):
     tier, kind = "low", "gsm8k"
     def extract(self, text):
         a = after_marker(text)
+        if a is None and text:
+            bx = re.findall(r"\\boxed\{([^{}]+)\}", text)
+            a = bx[-1] if bx else (text.strip() if "\n" not in text.strip() else None)
         if a is None: return None
         m = NUM_RE.search(a.split("\n")[0])
         return str(float(m.group().replace(",", ""))) if m else None
@@ -54,6 +57,8 @@ class Hotpot(Task):
     tier, kind = "low", "hotpot"
     def extract(self, text):
         a = after_marker(text)
+        if a is None and text and "\n" not in text.strip() and len(text.strip()) < 120:
+            a = text.strip()
         return a.split("\n")[0].strip().rstrip(".") if a else None
     def score(self, ans):
         if not ans: return 0.0
@@ -76,7 +81,10 @@ class Rubric(Task):
     tier, kind = "med", "rubric"
     def extract(self, text):
         a = after_marker(text)
-        if a is None: return None
+        if a is None and text:
+            blocks = re.findall(r"\{[^{}]*correctness[^{}]*\}", text, re.I | re.S)
+            a = blocks[-1] if blocks else text
+        if not a: return None
         out = {}
         for d in DIMS:
             m = re.search(rf'"?{d}"?\s*[:=]\s*"?\s*(PASS|FAIL)', a, re.I)
@@ -181,7 +189,10 @@ class Fever(Task):
     tier, kind = "high", "fever"
     def extract(self, text):
         a = after_marker(text)
-        if a is None: return None
+        if a is None and text:
+            arrs = re.findall(r"\[[^\]]*(?:SUPPORTS|REFUTES|NOT ENOUGH INFO)[^\]]*\]", text, re.I | re.S)
+            a = arrs[-1] if arrs else text
+        if not a: return None
         labs = re.findall(r"SUPPORTS|REFUTES|NOT ENOUGH INFO", a.upper())
         return json.dumps(labs[: len(self.gold)]) if len(labs) >= len(self.gold) else None
     def score(self, ans):

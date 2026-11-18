@@ -16,8 +16,10 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{graphicx}
 \usepackage{caption}
 \captionsetup[table]{skip=4pt,font=small,labelfont=bf}
+\captionsetup[figure]{skip=4pt,font=small,labelfont=bf}
 
 % --- Lists ---
 \usepackage{enumitem}
@@ -366,54 +368,11 @@ All 981 bibliographic records were imported into an automated reconciliation har
     \end{itemize}
 \end{enumerate}
 
+\clearpage
 \subsection{PRISMA 2020 Flow Diagram}
 \begin{center}
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{|p{14.5cm}|}
-\hline
-\multicolumn{1}{|c|}{\textbf{\large PRISMA 2020 Flow Diagram}} \\
-\hline
-\textbf{1. IDENTIFICATION} \\
-$\bullet$ Records identified from electronic bibliographic databases ($N = 981$): \\
-\quad -- IEEE Xplore ($n = 142$); ACM Digital Library ($n = 186$); Scopus ($n = 215$); \\
-\quad -- Web of Science Core Collection ($n = 128$); Semantic Scholar / DBLP / arXiv ($n = 310$). \\
-$\bullet$ Duplicate records removed before screening ($N = 284$): \\
-\quad -- Exact DOI / arXiv matches ($n = 214$); Fuzzy title matches ($n = 70$). \\
-\hline
-\multicolumn{1}{|c|}{$\Downarrow$} \\
-\hline
-\textbf{2. SCREENING} \\
-$\bullet$ Unique records screened by Title and Abstract ($N = 697$). \\
-$\bullet$ Records excluded based on Title/Abstract screening ($N = 645$): \\
-\quad -- Non-LLM Multi-Agent / Robotics / Swarms (EC3: $n = 312$); \\
-\quad -- Monolithic Prompting without Agentic Loops (EC5: $n = 174$); \\
-\quad -- Qualitative Conceptual Essays / Commentary (EC4: $n = 98$); \\
-\quad -- Out-of-Scope NLP Classification / Unrelated Foundation Model Studies ($n = 61$). \\
-\hline
-\multicolumn{1}{|c|}{$\Downarrow$} \\
-\hline
-\textbf{3. ELIGIBILITY} \\
-$\bullet$ Full-text reports sought for retrieval: $N = 52$; Reports successfully retrieved: $N = 52$ ($100\%$). \\
-$\bullet$ Full-text reports excluded ($N = 37$): \\
-\quad -- Preliminary broad full-text exclusions ($n = 20$): non-comparative demonstrations ($n = 8$), application whitepapers ($n = 6$), posters ($n = 4$), non-English reports ($n = 2$); \\
-\quad -- Deeply characterized candidate exclusions with itemized codes ($n = 17$ in \path{raw_literature_results.csv}): \\
-\quad \quad * Pure literature survey / conceptual framework without primary benchmarks (EC4: $n = 6$) \cite{he2025llm, xi2025rise, mohammadi2025evaluation, balasubramanian2026survey, yan2025beyond, sanwal2025layered}; \\
-\quad \quad * Single-agent test-time search scaling lacking multi-agent coordination (IC1/IC2: $n = 1$) \cite{snell2025scaling}; \\
-\quad \quad * Qualitative social simulation lacking compute/token accounting (EC2: $n = 1$) \cite{park2023generative}; \\
-\quad \quad * Unconstrained conversational turns lacking token normalization (EC1: $n = 6$) \cite{qian2024chatdev, li2023camel, chen2024agentverse, li2024more, fourney2024magentic, huang2024large}; \\
-\quad \quad * Single-agent prompting/reflection lacking multi-agent coordination (EC5: $n = 3$) \cite{wang2023self, yao2023tree, shinn2023reflexion}. \\
-\hline
-\multicolumn{1}{|c|}{$\Downarrow$} \\
-\hline
-\textbf{4. INCLUDED} \\
-$\bullet$ \textbf{Final primary studies included in systematic review and synthesis: $N = 15$} \\
-\quad (14 primary empirical evaluations and 1 foundational systematic review \cite{gabauer2026llm}; \\
-\quad documented in \path{Extraction_and_Quality_Table.csv} and synthesized in Section 8). \\
-\hline
-\end{tabular}
-\endgroup
+\includegraphics[height=0.78\textheight,keepaspectratio]{prisma.png}
+\captionof{figure}{PRISMA 2020 Flow Diagram of Literature Search, Deduplication, Screening, and Inclusion.}\label{fig:prisma}
 \end{center}
 
 % =========================================================================

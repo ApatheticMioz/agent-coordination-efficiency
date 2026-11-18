@@ -26,14 +26,15 @@ SYS_DECOMP = ("You are the DECOMPOSER agent. Do NOT solve the task. Output a num
 SYS_WORKER = "You are the WORKER agent. Follow the plan and solve the task. " + HANDOFF_RULE
 SYS_VERIF = ("You are the VERIFIER agent. A colleague sent you a handoff (their full work is unavailable). "
              "Independently verify and fix it, then end with 'FINAL ANSWER: ...' in the required format.")
-SYS_SUB = ("You are a WORKER agent assigned part of a larger task. Solve ONLY what you are assigned. "
-           "In your handoff list one line per assigned part as 'PART k: <answer>'. " + HANDOFF_RULE)
+SYS_SUB = ("You are a WORKER agent assigned specific part(s) of a larger task. Solve ONLY your assigned part(s). "
+           "Write your reasoning inside <work>...</work>, then write ONLY your assigned verdict(s) inside "
+           "<handoff>...</handoff> formatted clearly as 'PART k: <verdict>' (one line per assigned part).")
 SYS_AGG = ("You are the AGGREGATOR agent. Combine the worker handoffs into the final answer. "
            "Resolve conflicts carefully and end with 'FINAL ANSWER: ...' in the required format.")
 PERSONAS = ["a meticulous analyst who checks every step",
             "a skeptical critic who hunts for errors",
             "a pragmatic generalist who cross-checks with a different method"]
-TERM_SYS = "Output ONLY the final answer line in the exact required format. No explanation."
+TERM_SYS = "Output ONLY one line starting with 'FINAL ANSWER: ' in the exact required format. No explanation."
 
 
 @dataclass
@@ -109,7 +110,11 @@ def agent(ctx, system, sys_kind, segments, cap, out_mode, *, n=1, max_out=None,
                 L.charge("coord", h); L.charge("reasoning", rp.tokens - h); o.handoff = ho
                 with ctx._lock: ctx.handoffs.append((work or rp.text, ho))
             else:
-                L.charge("reasoning", rp.tokens); o.handoff = rp.text[-600:]
+                ho_fallback = rp.text[-600:]
+                h = min(count_tokens(ho_fallback), rp.tokens)
+                L.charge("coord", h); L.charge("reasoning", rp.tokens - h); o.handoff = ho_fallback
+                if len(rp.text) > len(ho_fallback):
+                    with ctx._lock: ctx.handoffs.append((rp.text, ho_fallback))
         else:
             L.charge("reasoning", rp.tokens); o.work = rp.text
         outs.append(o)
@@ -189,9 +194,11 @@ def single_bon(ctx):
 def mas_seq(ctx):
     """Decomposer -> Worker -> Verifier. Downstream agents see ONLY the transmitted message (DPI bottleneck)."""
     L = ctx.ledger; avail = L.remaining()
-    d = agent(ctx, SYS_DECOMP, "coord", [ctx.task_segment()], int(avail * 0.15), "coord", max_out=200)[0]
+    decomp_cap = max(int(avail * 0.25), min(avail // 2, count_tokens(SYS_DECOMP) + count_tokens(ctx.task.full_prompt()) + 160))
+    d = agent(ctx, SYS_DECOMP, "coord", [ctx.task_segment()], decomp_cap, "coord", max_out=160)[0]
+    verif_reserve = min(int(avail * 0.25), count_tokens(ctx.task.full_prompt()) + 300)
     w = agent(ctx, SYS_WORKER, "coord", [ctx.task_segment(), ("PLAN:\n" + (d.handoff or ""), "coord")],
-              L.remaining() - int(avail * 0.30), "split")[0]
+              max(0, L.remaining() - verif_reserve), "split")[0]
     v = agent(ctx, SYS_VERIF, "coord", [ctx.task_segment(), ("COLLEAGUE HANDOFF:\n" + (w.handoff or ""), "coord")],
               L.remaining(), "final")[0]
     final = _ans(ctx, v) if not v.empty else None
@@ -221,25 +228,31 @@ def mas_hier(ctx):
     """Coordinator -> M parallel sub-agents -> Aggregator."""
     L, t, cfg = ctx.ledger, ctx.task, ctx.cfg; avail = L.remaining(); W = cfg.max_workers
     if t.parts:
-        instr = (f"The task has {len(t.parts)} numbered parts. Assign ALL parts to at most {W} workers (group parts only if useful). "
-                 'Reply as JSON: {"workers":[{"parts":[1,2],"focus":"short instruction"}]}')
+        instr = (f"The task has {len(t.parts)} numbered parts. Distribute them across up to {W} parallel workers "
+                 "(prefer 1 independent part per worker when parts are independent). "
+                 'Reply strictly as JSON: {"workers":[{"parts":[1],"focus":"short instruction"},{"parts":[2],"focus":"short instruction"}]}')
     else:
         instr = (f"Split the task into at most {W} ordered subgoals, one per worker. "
-                 'Reply as JSON: {"workers":[{"parts":[],"focus":"short subgoal"}]}')
+                 'Reply strictly as JSON: {"workers":[{"parts":[],"focus":"short subgoal 1"},{"parts":[],"focus":"short subgoal 2"}]}')
+    coord_cap = max(int(avail * 0.25), min(avail // 2, count_tokens(t.full_prompt()) + 240))
     c = agent(ctx, "You are the COORDINATOR agent. Do not solve the task. " + instr, "coord", [ctx.task_segment()],
-              int(avail * 0.15), "coord", max_out=200, json_mode=True)[0]
+              coord_cap, "coord", max_out=200, json_mode=True)[0]
     asg = _parse_assign(c.handoff or "", t, W); fallback = asg is None
     if fallback:
         if t.parts:
             k = min(W, len(t.parts)); asg = [{"parts": list(range(i, len(t.parts), k)), "focus": ""} for i in range(k)]
         else:
             asg = [{"parts": [], "focus": "Solve the whole task."}]
-    per = max(0, (L.remaining() - int(avail * 0.25)) // len(asg))
+    agg_reserve = min(int(avail * 0.20), 600)
+    per = max(0, (L.remaining() - agg_reserve) // len(asg))
 
     def run(a):
         body = t.prompt_text(a["parts"] if t.parts else None)
-        extra = (f"Your assignment: parts {[p + 1 for p in a['parts']]}. " if t.parts else "") + a["focus"]
-        return agent(ctx, SYS_SUB, "coord", [(body, "coord"), (extra + "\n" + t.hint, "coord")], per, "split")[0]
+        if t.parts and len(a["parts"]) < len(t.parts):
+            p_hint = f"Your assignment: Part(s) {[p + 1 for p in a['parts']]} ONLY. {a['focus']}\nGive your verdict for each assigned part in <handoff> as 'PART k: <verdict>'."
+        else:
+            p_hint = ((f"Your assignment: parts {[p + 1 for p in a['parts']]}. " if t.parts else "") + a["focus"] + "\n" + t.hint).strip()
+        return agent(ctx, SYS_SUB, "coord", [(body, "coord"), (p_hint, "coord")], per, "split")[0]
     with ThreadPoolExecutor(len(asg)) as ex: outs = list(ex.map(run, asg))
 
     hand = "\n".join(f"[Worker {i+1}] {o.handoff}" for i, o in enumerate(outs) if not o.empty)
@@ -262,7 +275,7 @@ def mas_debate(ctx):
             segs = [[ctx.task_segment()] for _ in range(A)]    # read order fixed before threads start
             def run(i):
                 return agent(ctx, f"You are {PERSONAS[i % 3]} in a team of {A} agents debating a task. " + HANDOFF_RULE,
-                             "coord", segs[i], cap, "split", temperature=cfg.temp_diverse)[0]
+                             "coord", segs[i], cap, "split", max_out=450, temperature=cfg.temp_diverse)[0]
         else:
             prev = [o.handoff if o and not o.empty else "" for o in outs]
             def run(i):
@@ -270,7 +283,7 @@ def mas_debate(ctx):
                 msg = ("Other agents' positions:\n" + peers +
                        "\n\nConsider them, re-check your own reasoning, and update. " + HANDOFF_RULE)
                 return agent(ctx, "", "coord", [(msg, "coord")], cap, "split", history=hist[i],
-                             temperature=cfg.temp_diverse)[0]
+                             max_out=450, temperature=cfg.temp_diverse)[0]
         with ThreadPoolExecutor(A) as ex: new = list(ex.map(run, range(A)))
         for i, o in enumerate(new):
             if not o.empty: outs[i] = o; hist[i] = o.messages
@@ -308,7 +321,7 @@ def run_instance(llm, task, topo, B, trial, cfg, seed):
             drift = sum(ds) / len(ds)
         except Exception:
             drift = None
-    return {"task_id": task.id, "tier": task.tier, "kind": task.kind, "topology": topo, "arch": kind,
+    return {"task_id": task.id, "tier": task.tier, "kind": task.kind, "model": llm.model, "topology": topo, "arch": kind,
             "budget": B, "trial": trial, "final": final, "score": task.score(final) if err is None else None,
             "t_input": L.t["input"], "t_reasoning": L.t["reasoning"], "t_coord": L.t["coord"],
             "t_output": L.t["output"], "total": L.total(), "cor": L.cor(),

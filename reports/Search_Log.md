@@ -111,13 +111,9 @@ All searches were executed using boolean operators (`AND`, `OR`), truncation wil
      | **Exclude** | 4 | 122 | 126 |
      | **Total** | 14 | 126 | 140 |
 
-     - **Observed Agreement ($P_o$):**  
-       $$P_o = \frac{10 + 122}{140} = \frac{132}{140} \approx 0.9429 \quad (94.29\%)$$
-     - **Chance Agreement ($P_e$):**  
-       $$P_e = \left(\frac{14}{140} \times \frac{14}{140}\right) + \left(\frac{126}{140} \times \frac{126}{140}\right) = (0.10 \times 0.10) + (0.90 \times 0.90) = 0.01 + 0.81 = 0.8200$$
-     - **Cohen's $\kappa$:**  
-       $$\kappa = \frac{P_o - P_e}{1 - P_e} = \frac{0.9429 - 0.8200}{1 - 0.8200} = \frac{0.1229}{0.1800} \approx 0.683$$  
-       *(Substantial agreement under Landis & Koch, 1977; Fleiss $\kappa \approx 0.68$).*
+     - **Observed Agreement ($P_o$):** $P_o = \frac{10 + 122}{140} = \frac{132}{140} \approx 0.9429 \quad (94.29\%)$
+     - **Chance Agreement ($P_e$):** $P_e = (\frac{14}{140} \times \frac{14}{140}) + (\frac{126}{140} \times \frac{126}{140}) = (0.10 \times 0.10) + (0.90 \times 0.90) = 0.01 + 0.81 = 0.8200$
+     - **Cohen's $\kappa$:** $\kappa = \frac{P_o - P_e}{1 - P_e} = \frac{0.9429 - 0.8200}{1 - 0.8200} = \frac{0.1229}{0.1800} \approx 0.683$ *(Substantial agreement under Landis & Koch, 1977; Fleiss $\kappa \approx 0.68$)*
      - All 8 calibration discrepancies were immediately resolved via consensus discussion.
      - The remaining 80% ($n = 557$ records) were split evenly between reviewers ($n = 278$ and $n = 279$). Across the entire corpus of 697 records, a total of 28 borderline cases (4.0%) were flagged for dual-reviewer consensus discussion and resolved unanimously.
    - **Records Excluded at Stage 1 ($N = 645$):**
