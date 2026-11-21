@@ -1,0 +1,1382 @@
+{
+  "counts": {
+    "llama_trial0_rows": 3600,
+    "qwen7_rows": 3600,
+    "qwen27_rows": 3600,
+    "pooled_trial0_rows": 10800,
+    "llama_trial1_rows": 620,
+    "total_evaluated_rows": 11420,
+    "llama_max_util": 0.983,
+    "qwen7_max_util": 0.957375,
+    "qwen27_max_util": 0.9975,
+    "total_usd": 0.0
+  },
+  "benchmark": {
+    "sha256": "ed6ae86cdf96b29aef020380c72c4bb16e69de4f5fc0153b8b57fe5be4cfcdc0",
+    "n_tasks": 150,
+    "build_args": {
+      "tiers": [
+        "low",
+        "med",
+        "high"
+      ],
+      "n": 50,
+      "seed": 0,
+      "fever_k": 5,
+      "hotpot_distractors": 0,
+      "data_dir": null
+    },
+    "tiers": {
+      "low": {
+        "n": 50,
+        "D": 0.0,
+        "kinds": {
+          "hotpot": 25,
+          "gsm8k": 25
+        },
+        "prompt_tokens_min": 49,
+        "prompt_tokens_median": 131,
+        "prompt_tokens_max": 514
+      },
+      "med": {
+        "n": 50,
+        "D": 0.5,
+        "kinds": {
+          "rubric": 50
+        },
+        "prompt_tokens_min": 222,
+        "prompt_tokens_median": 363,
+        "prompt_tokens_max": 818
+      },
+      "high": {
+        "n": 50,
+        "D": 1.0,
+        "kinds": {
+          "fever": 50
+        },
+        "prompt_tokens_min": 260,
+        "prompt_tokens_median": 362,
+        "prompt_tokens_max": 527
+      }
+    },
+    "tokenizer": {
+      "name": "o200k_base",
+      "exact": true
+    }
+  },
+  "hypotheses_single": {
+    "llama3.2:latest": {
+      "H1_low_single_dominates": {
+        "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+        "budgets_satisfied": "2/4",
+        "verdict": "partially supported",
+        "mean_COR_low_MAS": 0.6414,
+        "COR_gt_0.35": true
+      },
+      "H2_med_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [],
+        "inferior_budgets": [
+          1000,
+          2000,
+          4000,
+          8000
+        ],
+        "inconclusive_budgets": [],
+        "verdict": "not supported"
+      },
+      "H2_high_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [],
+        "inferior_budgets": [
+          1000,
+          2000,
+          4000
+        ],
+        "inconclusive_budgets": [
+          8000
+        ],
+        "verdict": "not supported"
+      },
+      "RQ2_inversion_multi_x_D": {
+        "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+        "coef": 0.0089,
+        "ci": [
+          -0.0882,
+          0.1061
+        ],
+        "p": 0.8567371667513887,
+        "verdict": "not supported"
+      },
+      "RQ3_COR_accuracy": {
+        "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+        "coef": 0.1591,
+        "p": 0.012449493451802459,
+        "cell_spearman_rho": -0.4315,
+        "verdict": "not supported"
+      }
+    },
+    "qwen2.5-coder:7b": {
+      "H1_low_single_dominates": {
+        "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+        "budgets_satisfied": "1/4",
+        "verdict": "partially supported",
+        "mean_COR_low_MAS": 0.705,
+        "COR_gt_0.35": true
+      },
+      "H2_med_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [],
+        "inferior_budgets": [
+          2000,
+          4000,
+          8000
+        ],
+        "inconclusive_budgets": [
+          1000
+        ],
+        "verdict": "not supported"
+      },
+      "H2_high_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [
+          4000,
+          8000
+        ],
+        "equivalent_budgets": [],
+        "inferior_budgets": [
+          2000
+        ],
+        "inconclusive_budgets": [
+          1000
+        ],
+        "verdict": "partially supported"
+      },
+      "RQ2_inversion_multi_x_D": {
+        "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+        "coef": 0.1732,
+        "ci": [
+          0.0516,
+          0.2949
+        ],
+        "p": 0.005264224815806155,
+        "verdict": "supported"
+      },
+      "RQ3_COR_accuracy": {
+        "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+        "coef": 0.4253,
+        "p": 2.0308872325503405e-08,
+        "cell_spearman_rho": -0.1458,
+        "verdict": "not supported"
+      }
+    },
+    "qwen3.8:27b": {
+      "H1_low_single_dominates": {
+        "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+        "budgets_satisfied": "1/4",
+        "verdict": "partially supported",
+        "mean_COR_low_MAS": 0.6573,
+        "COR_gt_0.35": true
+      },
+      "H2_med_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [
+          8000
+        ],
+        "inferior_budgets": [
+          1000,
+          4000
+        ],
+        "inconclusive_budgets": [
+          2000
+        ],
+        "verdict": "partially supported"
+      },
+      "H2_high_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [
+          2000,
+          4000,
+          8000
+        ],
+        "inferior_budgets": [
+          1000
+        ],
+        "inconclusive_budgets": [],
+        "verdict": "partially supported"
+      },
+      "RQ2_inversion_multi_x_D": {
+        "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+        "coef": 0.0009,
+        "ci": [
+          -0.0931,
+          0.0948
+        ],
+        "p": 0.9854864381432538,
+        "verdict": "not supported"
+      },
+      "RQ3_COR_accuracy": {
+        "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+        "coef": 0.6794,
+        "p": 1.1846032150837201e-33,
+        "cell_spearman_rho": -0.4047,
+        "verdict": "not supported"
+      }
+    }
+  },
+  "hypotheses_combined_3models": {
+    "Qwen3.8-27B-AWQ-INT4": {
+      "H1_low_single_dominates": {
+        "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+        "budgets_satisfied": "1/4",
+        "verdict": "partially supported",
+        "mean_COR_low_MAS": 0.6573,
+        "COR_gt_0.35": true
+      },
+      "H2_med_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [
+          8000
+        ],
+        "inferior_budgets": [
+          1000,
+          4000
+        ],
+        "inconclusive_budgets": [
+          2000
+        ],
+        "verdict": "partially supported"
+      },
+      "H2_high_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [
+          2000,
+          4000,
+          8000
+        ],
+        "inferior_budgets": [
+          1000
+        ],
+        "inconclusive_budgets": [],
+        "verdict": "partially supported"
+      },
+      "RQ2_inversion_multi_x_D": {
+        "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+        "coef": 0.061,
+        "ci": [
+          -0.0211,
+          0.1432
+        ],
+        "p": 0.14545887362058896,
+        "verdict": "not supported"
+      },
+      "RQ3_COR_accuracy": {
+        "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+        "coef": 0.3919,
+        "p": 9.208242197807633e-15,
+        "cell_spearman_rho": -0.4047,
+        "verdict": "not supported"
+      }
+    },
+    "llama3.2:latest": {
+      "H1_low_single_dominates": {
+        "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+        "budgets_satisfied": "2/4",
+        "verdict": "partially supported",
+        "mean_COR_low_MAS": 0.6414,
+        "COR_gt_0.35": true
+      },
+      "H2_med_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [],
+        "inferior_budgets": [
+          1000,
+          2000,
+          4000,
+          8000
+        ],
+        "inconclusive_budgets": [],
+        "verdict": "not supported"
+      },
+      "H2_high_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [],
+        "inferior_budgets": [
+          1000,
+          2000,
+          4000
+        ],
+        "inconclusive_budgets": [
+          8000
+        ],
+        "verdict": "not supported"
+      },
+      "RQ2_inversion_multi_x_D": {
+        "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+        "coef": 0.061,
+        "ci": [
+          -0.0211,
+          0.1432
+        ],
+        "p": 0.14545887362058896,
+        "verdict": "not supported"
+      },
+      "RQ3_COR_accuracy": {
+        "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+        "coef": 0.3919,
+        "p": 9.208242197807633e-15,
+        "cell_spearman_rho": -0.4315,
+        "verdict": "not supported"
+      }
+    },
+    "qwen2.5-coder:7b-instruct-q4_K_M": {
+      "H1_low_single_dominates": {
+        "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+        "budgets_satisfied": "1/4",
+        "verdict": "partially supported",
+        "mean_COR_low_MAS": 0.705,
+        "COR_gt_0.35": true
+      },
+      "H2_med_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [],
+        "equivalent_budgets": [],
+        "inferior_budgets": [
+          2000,
+          4000,
+          8000
+        ],
+        "inconclusive_budgets": [
+          1000
+        ],
+        "verdict": "not supported"
+      },
+      "H2_high_parity_or_superiority": {
+        "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+        "superior_budgets": [
+          4000,
+          8000
+        ],
+        "equivalent_budgets": [],
+        "inferior_budgets": [
+          2000
+        ],
+        "inconclusive_budgets": [
+          1000
+        ],
+        "verdict": "partially supported"
+      },
+      "RQ2_inversion_multi_x_D": {
+        "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+        "coef": 0.061,
+        "ci": [
+          -0.0211,
+          0.1432
+        ],
+        "p": 0.14545887362058896,
+        "verdict": "not supported"
+      },
+      "RQ3_COR_accuracy": {
+        "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+        "coef": 0.3919,
+        "p": 9.208242197807633e-15,
+        "cell_spearman_rho": -0.1458,
+        "verdict": "not supported"
+      }
+    }
+  },
+  "trial0_vs_trial1_llama": {
+    "n_paired_entries": 620,
+    "pearson_r": 0.5687374201170222,
+    "pearson_p": 2.0424126516917538e-54,
+    "by_topology": [
+      {
+        "topology": "mas_debate",
+        "acc_t0": 0.4733756534727408,
+        "acc_t1": 0.4877800597460791,
+        "n_pairs": 103,
+        "mean_trial_sd": 0.11802055770009601
+      },
+      {
+        "topology": "mas_hier",
+        "acc_t0": 0.46199676700818904,
+        "acc_t1": 0.4566730285176887,
+        "n_pairs": 103,
+        "mean_trial_sd": 0.10307977295843437
+      },
+      {
+        "topology": "mas_seq",
+        "acc_t0": 0.5070649738610903,
+        "acc_t1": 0.4978839930296241,
+        "n_pairs": 103,
+        "mean_trial_sd": 0.15368702726371694
+      },
+      {
+        "topology": "single_bon",
+        "acc_t0": 0.5904406273338312,
+        "acc_t1": 0.6714712471994023,
+        "n_pairs": 103,
+        "mean_trial_sd": 0.09167568126511177
+      },
+      {
+        "topology": "single_cot",
+        "acc_t0": 0.6942677514792899,
+        "acc_t1": 0.6738658777120315,
+        "n_pairs": 104,
+        "mean_trial_sd": 0.08053451123499154
+      },
+      {
+        "topology": "single_reflect",
+        "acc_t0": 0.6264423076923078,
+        "acc_t1": 0.622842166195009,
+        "n_pairs": 104,
+        "mean_trial_sd": 0.15723325166752775
+      }
+    ]
+  },
+  "case_study": [
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 4000,
+      "policy": "Always Single-CoT",
+      "accuracy": 0.6875454545454545,
+      "mean_tokens": 562.64,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 6.039917999999999
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 4000,
+      "policy": "Always Single-Reflect",
+      "accuracy": 0.6323232323232322,
+      "mean_tokens": 1441.68,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 14.916752
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 4000,
+      "policy": "Always Single-BoN",
+      "accuracy": 0.6748034188034189,
+      "mean_tokens": 2253.846666666667,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 40.22363666666667
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 4000,
+      "policy": "Always MAS-Hier",
+      "accuracy": 0.5994854111405835,
+      "mean_tokens": 2558.02,
+      "mean_coord_tokens": 1510.26,
+      "mean_wall_s": 21.40481
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 4000,
+      "policy": "Always MAS-Debate",
+      "accuracy": 0.5418034188034188,
+      "mean_tokens": 3197.8533333333335,
+      "mean_coord_tokens": 2101.3733333333334,
+      "mean_wall_s": 26.184036666666668
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 4000,
+      "policy": "Two-Boundary Router (3B: Single-CoT/Refl)",
+      "accuracy": 0.7102121212121211,
+      "mean_tokens": 904.3866666666667,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 8.36956
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 8000,
+      "policy": "Always Single-CoT",
+      "accuracy": 0.6875454545454545,
+      "mean_tokens": 562.64,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 6.165156666666667
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 8000,
+      "policy": "Always Single-Reflect",
+      "accuracy": 0.6323232323232322,
+      "mean_tokens": 1551.5933333333332,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 16.182318000000002
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 8000,
+      "policy": "Always Single-BoN",
+      "accuracy": 0.6918034188034187,
+      "mean_tokens": 3768.16,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 67.00967200000001
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 8000,
+      "policy": "Always MAS-Hier",
+      "accuracy": 0.6539515669515669,
+      "mean_tokens": 3047.653333333333,
+      "mean_coord_tokens": 1502.2133333333334,
+      "mean_wall_s": 25.90985
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 8000,
+      "policy": "Always MAS-Debate",
+      "accuracy": 0.5694795321637428,
+      "mean_tokens": 3905.64,
+      "mean_coord_tokens": 2046.24,
+      "mean_wall_s": 30.034334666666666
+    },
+    {
+      "model": "Llama3.2-3B (3B)",
+      "scale": "0_3B",
+      "budget": 8000,
+      "policy": "Two-Boundary Router (3B: Single-CoT/Refl)",
+      "accuracy": 0.7102121212121211,
+      "mean_tokens": 905.58,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 8.523688
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 4000,
+      "policy": "Always Single-CoT",
+      "accuracy": 0.7484700854700854,
+      "mean_tokens": 601.8,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 8.361858
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 4000,
+      "policy": "Always Single-Reflect",
+      "accuracy": 0.7281367521367521,
+      "mean_tokens": 946.3,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 11.761927999999997
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 4000,
+      "policy": "Always Single-BoN",
+      "accuracy": 0.775336752136752,
+      "mean_tokens": 2494.0666666666666,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 49.327502
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 4000,
+      "policy": "Always MAS-Hier",
+      "accuracy": 0.729041514041514,
+      "mean_tokens": 2122.366666666667,
+      "mean_coord_tokens": 1448.9066666666668,
+      "mean_wall_s": 19.464578000000003
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 4000,
+      "policy": "Always MAS-Debate",
+      "accuracy": 0.7094673780325954,
+      "mean_tokens": 3157.4066666666668,
+      "mean_coord_tokens": 2251.9333333333334,
+      "mean_wall_s": 29.577757999999996
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 4000,
+      "policy": "Two-Boundary Router (7B: BoN + Hier)",
+      "accuracy": 0.795336752136752,
+      "mean_tokens": 2290.5,
+      "mean_coord_tokens": 442.26666666666665,
+      "mean_wall_s": 38.602471333333334
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 8000,
+      "policy": "Always Single-CoT",
+      "accuracy": 0.7484700854700854,
+      "mean_tokens": 601.8,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 8.481656
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 8000,
+      "policy": "Always Single-Reflect",
+      "accuracy": 0.7281367521367521,
+      "mean_tokens": 946.3,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 11.708312000000001
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 8000,
+      "policy": "Always Single-BoN",
+      "accuracy": 0.7818034188034187,
+      "mean_tokens": 4323.833333333333,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 87.67547733333333
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 8000,
+      "policy": "Always MAS-Hier",
+      "accuracy": 0.7470782726045883,
+      "mean_tokens": 2213.6466666666665,
+      "mean_coord_tokens": 1454.3333333333333,
+      "mean_wall_s": 20.620441333333336
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 8000,
+      "policy": "Always MAS-Debate",
+      "accuracy": 0.7532128982128982,
+      "mean_tokens": 3580.846666666667,
+      "mean_coord_tokens": 2296.0933333333332,
+      "mean_wall_s": 35.30542
+    },
+    {
+      "model": "Qwen2.5-Coder-7B (7B)",
+      "scale": "1_7B",
+      "budget": 8000,
+      "policy": "Two-Boundary Router (7B: BoN + Hier)",
+      "accuracy": 0.8058034188034187,
+      "mean_tokens": 3407.3333333333335,
+      "mean_coord_tokens": 442.16,
+      "mean_wall_s": 60.660048666666675
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 4000,
+      "policy": "Always Single-CoT",
+      "accuracy": 0.8874896933132228,
+      "mean_tokens": 1109.9133333333334,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 68.737256
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 4000,
+      "policy": "Always Single-Reflect",
+      "accuracy": 0.8658230266465561,
+      "mean_tokens": 1970.32,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 106.70857066666666
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 4000,
+      "policy": "Always Single-BoN",
+      "accuracy": 0.8765811965811965,
+      "mean_tokens": 3255.826666666667,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 35.367326
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 4000,
+      "policy": "Always MAS-Hier",
+      "accuracy": 0.7893675213675214,
+      "mean_tokens": 2853.693333333333,
+      "mean_coord_tokens": 1733.2333333333333,
+      "mean_wall_s": 38.346109999999996
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 4000,
+      "policy": "Always MAS-Debate",
+      "accuracy": 0.8475811965811966,
+      "mean_tokens": 3386.78,
+      "mean_coord_tokens": 2315.7,
+      "mean_wall_s": 36.571608
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 4000,
+      "policy": "Two-Boundary Router (27B: Single-CoT)",
+      "accuracy": 0.8874896933132228,
+      "mean_tokens": 1109.9133333333334,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 68.737256
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 8000,
+      "policy": "Always Single-CoT",
+      "accuracy": 0.8874896933132228,
+      "mean_tokens": 1074.36,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 66.250674
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 8000,
+      "policy": "Always Single-Reflect",
+      "accuracy": 0.8941367521367521,
+      "mean_tokens": 1928.0266666666666,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 126.58727199999998
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 8000,
+      "policy": "Always Single-BoN",
+      "accuracy": 0.8739145299145298,
+      "mean_tokens": 6292.06,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 39.40676066666667
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 8000,
+      "policy": "Always MAS-Hier",
+      "accuracy": 0.8717008547008546,
+      "mean_tokens": 3240.0666666666666,
+      "mean_coord_tokens": 1601.1333333333334,
+      "mean_wall_s": 57.15091333333333
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 8000,
+      "policy": "Always MAS-Debate",
+      "accuracy": 0.8880452488687782,
+      "mean_tokens": 4530.22,
+      "mean_coord_tokens": 2007.2666666666667,
+      "mean_wall_s": 69.93773733333333
+    },
+    {
+      "model": "Qwen3.8-27B-AWQ (27B)",
+      "scale": "2_27B",
+      "budget": 8000,
+      "policy": "Two-Boundary Router (27B: Single-CoT)",
+      "accuracy": 0.8874896933132228,
+      "mean_tokens": 1074.36,
+      "mean_coord_tokens": 0.0,
+      "mean_wall_s": 66.250674
+    }
+  ],
+  "robustness": [
+    {
+      "check": "R1_Full_M1",
+      "subset": "Llama-3B",
+      "term": "multi:D",
+      "coef": 0.008944641598340346,
+      "se": 0.04954679768532639,
+      "ci_lo": -0.08816529741419188,
+      "ci_hi": 0.10605458061087258,
+      "p": 0.8567371667513703,
+      "n_obs": 3600,
+      "r2": 0.12495247365779583
+    },
+    {
+      "check": "R1_NoStv0_M1",
+      "subset": "Llama-3B",
+      "term": "multi:D",
+      "coef": 0.07785315550680605,
+      "se": 0.052917115424604394,
+      "ci_lo": -0.025862484891167534,
+      "ci_hi": 0.18156879590477965,
+      "p": 0.14122939775630605,
+      "n_obs": 3495,
+      "r2": 0.08715248352415617
+    },
+    {
+      "check": "R1_ExclMH1k_M1",
+      "subset": "Llama-3B",
+      "term": "multi:D",
+      "coef": 0.05715396063260407,
+      "se": 0.05429093989587767,
+      "ci_lo": -0.049254326250144906,
+      "ci_hi": 0.16356224751535303,
+      "p": 0.2924625639786026,
+      "n_obs": 3450,
+      "r2": 0.08028616313324377
+    },
+    {
+      "check": "R1_Full_M3",
+      "subset": "Llama-3B",
+      "term": "cor",
+      "coef": 0.15908800890373748,
+      "se": 0.06365708833217705,
+      "ci_lo": 0.034322408411985555,
+      "ci_hi": 0.2838536093954894,
+      "p": 0.01244949345180265,
+      "n_obs": 1800,
+      "r2": 0.11023781442712699
+    },
+    {
+      "check": "R1_NoStv0_M3",
+      "subset": "Llama-3B",
+      "term": "cor",
+      "coef": -0.23751387360650703,
+      "se": 0.09286516282657441,
+      "ci_lo": -0.4195262481650407,
+      "ci_hi": -0.05550149904797333,
+      "p": 0.01053909410096554,
+      "n_obs": 1695,
+      "r2": 0.07142515949606143
+    },
+    {
+      "check": "R1_ExclMH1k_M3",
+      "subset": "Llama-3B",
+      "term": "cor",
+      "coef": -0.22288340284947727,
+      "se": 0.09449392937988363,
+      "ci_lo": -0.40808810119172045,
+      "ci_hi": -0.03767870450723407,
+      "p": 0.018338775766503397,
+      "n_obs": 1650,
+      "r2": 0.06399967739789836
+    },
+    {
+      "check": "R1_Full_M1",
+      "subset": "Qwen-7B",
+      "term": "multi:D",
+      "coef": 0.17322295229234602,
+      "se": 0.06207808227172593,
+      "ci_lo": 0.05155214681044877,
+      "ci_hi": 0.29489375777424326,
+      "p": 0.005264224815806652,
+      "n_obs": 3600,
+      "r2": 0.14758868567947248
+    },
+    {
+      "check": "R1_NoStv0_M1",
+      "subset": "Qwen-7B",
+      "term": "multi:D",
+      "coef": 0.30781180975291894,
+      "se": 0.064532433635698,
+      "ci_lo": 0.1813305639922297,
+      "ci_hi": 0.4342930555136082,
+      "p": 1.8433789250784322e-06,
+      "n_obs": 3495,
+      "r2": 0.11655803806003073
+    },
+    {
+      "check": "R1_ExclMH1k_M1",
+      "subset": "Qwen-7B",
+      "term": "multi:D",
+      "coef": 0.2523534763167437,
+      "se": 0.06704977892028995,
+      "ci_lo": 0.12093832446160249,
+      "ci_hi": 0.38376862817188495,
+      "p": 0.0001674354625112778,
+      "n_obs": 3450,
+      "r2": 0.08711936412331678
+    },
+    {
+      "check": "R1_Full_M3",
+      "subset": "Qwen-7B",
+      "term": "cor",
+      "coef": 0.4253332891016812,
+      "se": 0.07582578020593468,
+      "ci_lo": 0.27671749079839913,
+      "ci_hi": 0.5739490874049633,
+      "p": 2.0308872325503405e-08,
+      "n_obs": 1800,
+      "r2": 0.19005397709653438
+    },
+    {
+      "check": "R1_NoStv0_M3",
+      "subset": "Qwen-7B",
+      "term": "cor",
+      "coef": -0.12245360529152673,
+      "se": 0.10802226353630749,
+      "ci_lo": -0.33417335135118376,
+      "ci_hi": 0.08926614076813029,
+      "p": 0.2569640538687954,
+      "n_obs": 1695,
+      "r2": 0.1161733102068323
+    },
+    {
+      "check": "R1_ExclMH1k_M3",
+      "subset": "Qwen-7B",
+      "term": "cor",
+      "coef": -0.1306820370617169,
+      "se": 0.10750749915871617,
+      "ci_lo": -0.3413928634807708,
+      "ci_hi": 0.08002878935733695,
+      "p": 0.22415179459114098,
+      "n_obs": 1650,
+      "r2": 0.08444111234177865
+    },
+    {
+      "check": "R1_Full_M1",
+      "subset": "Qwen-27B",
+      "term": "multi:D",
+      "coef": 0.0008721517027855674,
+      "se": 0.04794398562129408,
+      "ci_lo": -0.09309633339025704,
+      "ci_hi": 0.09484063679582817,
+      "p": 0.9854864381432965,
+      "n_obs": 3600,
+      "r2": 0.15316659383202036
+    },
+    {
+      "check": "R1_NoStv0_M1",
+      "subset": "Qwen-27B",
+      "term": "multi:D",
+      "coef": 0.1406515077305377,
+      "se": 0.050608367274421424,
+      "ci_lo": 0.04146093055629621,
+      "ci_hi": 0.23984208490477918,
+      "p": 0.005449053131774988,
+      "n_obs": 3483,
+      "r2": 0.0934151098578262
+    },
+    {
+      "check": "R1_ExclMH1k_M1",
+      "subset": "Qwen-27B",
+      "term": "multi:D",
+      "coef": 0.12694667556572575,
+      "se": 0.05177813743260747,
+      "ci_lo": 0.025463391011249892,
+      "ci_hi": 0.22842996012020161,
+      "p": 0.014216623895620775,
+      "n_obs": 3450,
+      "r2": 0.08355009080163067
+    },
+    {
+      "check": "R1_Full_M3",
+      "subset": "Qwen-27B",
+      "term": "cor",
+      "coef": 0.6793678306419793,
+      "se": 0.05618988732786895,
+      "ci_lo": 0.5692376751839925,
+      "ci_hi": 0.789497986099966,
+      "p": 1.1846032150837201e-33,
+      "n_obs": 1800,
+      "r2": 0.24614723191367394
+    },
+    {
+      "check": "R1_NoStv0_M3",
+      "subset": "Qwen-27B",
+      "term": "cor",
+      "coef": 0.1669477864185414,
+      "se": 0.07978402670205852,
+      "ci_lo": 0.010573967540924739,
+      "ci_hi": 0.32332160529615805,
+      "p": 0.03639413595575843,
+      "n_obs": 1683,
+      "r2": 0.10544693707680508
+    },
+    {
+      "check": "R1_ExclMH1k_M3",
+      "subset": "Qwen-27B",
+      "term": "cor",
+      "coef": 0.1525071269129446,
+      "se": 0.07993879180847288,
+      "ci_lo": -0.0041700259993077415,
+      "ci_hi": 0.3091842798251969,
+      "p": 0.056417232686690494,
+      "n_obs": 1650,
+      "r2": 0.09446869002276437
+    },
+    {
+      "check": "R1_Full_M1",
+      "subset": "Pooled-3M",
+      "term": "multi:D",
+      "coef": 0.06101324853115759,
+      "se": 0.041911601412063446,
+      "ci_lo": -0.021131980770884844,
+      "ci_hi": 0.14315847783320002,
+      "p": 0.14545887362055795,
+      "n_obs": 10800,
+      "r2": 0.18462430222279114
+    },
+    {
+      "check": "R1_NoStv0_M1",
+      "subset": "Pooled-3M",
+      "term": "multi:D",
+      "coef": 0.17564080369303076,
+      "se": 0.043186397951540806,
+      "ci_lo": 0.09099701908599642,
+      "ci_hi": 0.26028458830006507,
+      "p": 4.761409267913841e-05,
+      "n_obs": 10473,
+      "r2": 0.15272760022215492
+    },
+    {
+      "check": "R1_ExclMH1k_M1",
+      "subset": "Pooled-3M",
+      "term": "multi:D",
+      "coef": 0.14548470417169032,
+      "se": 0.04353420151689541,
+      "ci_lo": 0.06015923710286633,
+      "ci_hi": 0.2308101712405143,
+      "p": 0.000832224837224785,
+      "n_obs": 10350,
+      "r2": 0.1406729122906215
+    },
+    {
+      "check": "R1_Full_M3",
+      "subset": "Pooled-3M",
+      "term": "cor",
+      "coef": 0.39193859602415704,
+      "se": 0.05057443254782754,
+      "ci_lo": 0.2928145296918648,
+      "ci_hi": 0.4910626623564493,
+      "p": 9.208242197822462e-15,
+      "n_obs": 5400,
+      "r2": 0.2212947803626344
+    },
+    {
+      "check": "R1_NoStv0_M3",
+      "subset": "Pooled-3M",
+      "term": "cor",
+      "coef": -0.07614937624268836,
+      "se": 0.06377602639793828,
+      "ci_lo": -0.20114809105972314,
+      "ci_hi": 0.048849338574346424,
+      "p": 0.23247305683734654,
+      "n_obs": 5073,
+      "r2": 0.16338511053064275
+    },
+    {
+      "check": "R1_ExclMH1k_M3",
+      "subset": "Pooled-3M",
+      "term": "cor",
+      "coef": -0.0830517431869286,
+      "se": 0.06432003098885412,
+      "ci_lo": -0.20911668740958286,
+      "ci_hi": 0.04301320103572567,
+      "p": 0.19662506941033253,
+      "n_obs": 4950,
+      "r2": 0.1526057648745357
+    },
+    {
+      "check": "R2_M5_NoStv0",
+      "subset": "Pooled-3M (starved==0)",
+      "term": "multi:D",
+      "coef": 0.07785315550680502,
+      "se": 0.052922247670859304,
+      "ci_lo": -0.02587254390898798,
+      "ci_hi": 0.181578854922598,
+      "p": 0.14126797373642352,
+      "n_obs": 10473,
+      "r2": 0.1674023242568533
+    },
+    {
+      "check": "R2_M5_NoStv0",
+      "subset": "Pooled-3M (starved==0)",
+      "term": "multi:D:C(scale)[T.1_7B]",
+      "coef": 0.22995865424611578,
+      "se": 0.056669477129383326,
+      "ci_lo": 0.11888852004980817,
+      "ci_hi": 0.3410287884424234,
+      "p": 4.951752035094289e-05,
+      "n_obs": 10473,
+      "r2": 0.1674023242568533
+    },
+    {
+      "check": "R2_M5_NoStv0",
+      "subset": "Pooled-3M (starved==0)",
+      "term": "multi:D:C(scale)[T.2_27B]",
+      "coef": 0.06279835222373453,
+      "se": 0.05772106710407718,
+      "ci_lo": -0.05033286044947641,
+      "ci_hi": 0.17592956489694547,
+      "p": 0.2766116951680595,
+      "n_obs": 10473,
+      "r2": 0.1674023242568533
+    },
+    {
+      "check": "R2_M5_B2kPlus",
+      "subset": "Pooled-3M (B>=2k)",
+      "term": "multi:D",
+      "coef": -0.11624903158792288,
+      "se": 0.05944585394738232,
+      "ci_lo": -0.2327607643550204,
+      "ci_hi": 0.0002627011791746653,
+      "p": 0.050518798929596515,
+      "n_obs": 8100,
+      "r2": 0.1435243736799201
+    },
+    {
+      "check": "R2_M5_B2kPlus",
+      "subset": "Pooled-3M (B>=2k)",
+      "term": "multi:D:C(scale)[T.1_7B]",
+      "coef": 0.15045338124907864,
+      "se": 0.0797497334508786,
+      "ci_lo": -0.005853224091312614,
+      "ci_hi": 0.3067599865894699,
+      "p": 0.059218308872050804,
+      "n_obs": 8100,
+      "r2": 0.1435243736799201
+    },
+    {
+      "check": "R2_M5_B2kPlus",
+      "subset": "Pooled-3M (B>=2k)",
+      "term": "multi:D:C(scale)[T.2_27B]",
+      "coef": 0.2909373048099468,
+      "se": 0.069963067958325,
+      "ci_lo": 0.15381221136370152,
+      "ci_hi": 0.4280623982561921,
+      "p": 3.2042667718343896e-05,
+      "n_obs": 8100,
+      "r2": 0.1435243736799201
+    },
+    {
+      "check": "R2_Cap3Scale_M5",
+      "subset": "Pooled-3M (10,800)",
+      "term": "multi",
+      "coef": -0.3058872013319462,
+      "se": 0.037540108193265594,
+      "ci_lo": -0.37946446136648376,
+      "ci_hi": -0.23230994129740862,
+      "p": 3.691459195185565e-16,
+      "n_obs": 10800,
+      "r2": 0.19659355570615644
+    },
+    {
+      "check": "R2_Cap3Scale_M5",
+      "subset": "Pooled-3M (10,800)",
+      "term": "multi:D",
+      "coef": 0.008944641598336203,
+      "se": 0.04955138641399301,
+      "ci_lo": -0.08817429115711743,
+      "ci_hi": 0.10606357435378984,
+      "p": 0.856750290189957,
+      "n_obs": 10800,
+      "r2": 0.19659355570615644
+    },
+    {
+      "check": "R2_Cap3Scale_M5",
+      "subset": "Pooled-3M (10,800)",
+      "term": "multi:C(scale)[T.1_7B]",
+      "coef": -0.09243192557834053,
+      "se": 0.035829286145654206,
+      "ci_lo": -0.1626560360156027,
+      "ci_hi": -0.02220781514107835,
+      "p": 0.00988612799718651,
+      "n_obs": 10800,
+      "r2": 0.19659355570615644
+    },
+    {
+      "check": "R2_Cap3Scale_M5",
+      "subset": "Pooled-3M (10,800)",
+      "term": "multi:C(scale)[T.2_27B]",
+      "coef": 0.004682630468513221,
+      "se": 0.03972773996031961,
+      "ci_lo": -0.07318230904088592,
+      "ci_hi": 0.08254756997791236,
+      "p": 0.9061722245326218,
+      "n_obs": 10800,
+      "r2": 0.19659355570615644
+    },
+    {
+      "check": "R2_Cap3Scale_M5",
+      "subset": "Pooled-3M (10,800)",
+      "term": "multi:D:C(scale)[T.1_7B]",
+      "coef": 0.1642783106940095,
+      "se": 0.055105201320581214,
+      "ci_lo": 0.05627410074484129,
+      "ci_hi": 0.2722825206431777,
+      "p": 0.002871435946592078,
+      "n_obs": 10800,
+      "r2": 0.19659355570615644
+    },
+    {
+      "check": "R2_Cap3Scale_M5",
+      "subset": "Pooled-3M (10,800)",
+      "term": "multi:D:C(scale)[T.2_27B]",
+      "coef": -0.008072489895549262,
+      "se": 0.052378152399240485,
+      "ci_lo": -0.11073178217481083,
+      "ci_hi": 0.09458680238371231,
+      "p": 0.8775155848984719,
+      "n_obs": 10800,
+      "r2": 0.19659355570615644
+    },
+    {
+      "check": "R2_Cap3Scale_M5",
+      "subset": "Pooled-3M (10,800)",
+      "term": "multi:D:lb:C(scale)[T.1_7B]",
+      "coef": -0.045134729811027785,
+      "se": 0.02334214051154647,
+      "ci_lo": -0.09088448453573222,
+      "ci_hi": 0.000615024913676647,
+      "p": 0.05316039312852349,
+      "n_obs": 10800,
+      "r2": 0.19659355570615644
+    },
+    {
+      "check": "R2_Cap3Scale_M5",
+      "subset": "Pooled-3M (10,800)",
+      "term": "multi:D:lb:C(scale)[T.2_27B]",
+      "coef": 0.01782242206162414,
+      "se": 0.02703169211735844,
+      "ci_lo": -0.03515872092957367,
+      "ci_hi": 0.07080356505282195,
+      "p": 0.5096929902251217,
+      "n_obs": 10800,
+      "r2": 0.19659355570615644
+    },
+    {
+      "check": "R3_TaskFE_M1",
+      "subset": "Llama-3B",
+      "term": "multi:D",
+      "coef": 0.008944641598339763,
+      "se": 0.050593450938016704,
+      "ci_lo": -0.0902167000937672,
+      "ci_hi": 0.10810598329044671,
+      "p": 0.8596698445112373,
+      "n_obs": 3600,
+      "r2": 0.467180669077226
+    },
+    {
+      "check": "R3_TaskFE_M1",
+      "subset": "Qwen-7B",
+      "term": "multi:D",
+      "coef": 0.17322295229234513,
+      "se": 0.0633894531325254,
+      "ci_lo": 0.048981907152905624,
+      "ci_hi": 0.29746399743178464,
+      "p": 0.006282175104512809,
+      "n_obs": 3600,
+      "r2": 0.5180865780983301
+    },
+    {
+      "check": "R3_TaskFE_M1",
+      "subset": "Qwen-27B",
+      "term": "multi:D",
+      "coef": 0.0008721517027850054,
+      "se": 0.04895678020826747,
+      "ci_lo": -0.09508137430446256,
+      "ci_hi": 0.09682567771003259,
+      "p": 0.9857866557119008,
+      "n_obs": 3600,
+      "r2": 0.5219687563737238
+    },
+    {
+      "check": "R3_TaskFE_M1",
+      "subset": "Pooled-3M",
+      "term": "multi:D",
+      "coef": 0.061013248531156035,
+      "se": 0.04220010217952233,
+      "ci_lo": -0.021697431884617972,
+      "ci_hi": 0.14372392894693004,
+      "p": 0.14823104037107845,
+      "n_obs": 10800,
+      "r2": 0.43375528344260394
+    }
+  ],
+  "cor_acc_spearman_nonstarved_cells": {
+    "Qwen3.8-27B-AWQ-INT4": {
+      "rho": -0.6818220022090413,
+      "p": 1.2473561974950105e-05,
+      "n_cells": 33,
+      "by_tier": {
+        "high": {
+          "rho": -0.7169024510142403,
+          "p": 0.013036480495986406,
+          "n_cells": 11
+        },
+        "low": {
+          "rho": -0.8519384289712437,
+          "p": 0.000870364820821272,
+          "n_cells": 11
+        },
+        "med": {
+          "rho": -0.6454545454545455,
+          "p": 0.03196279932801746,
+          "n_cells": 11
+        }
+      }
+    },
+    "llama3.2:latest": {
+      "rho": -0.6901916830323037,
+      "p": 8.815708245472348e-06,
+      "n_cells": 33,
+      "by_tier": {
+        "high": {
+          "rho": -0.6636363636363638,
+          "p": 0.0259841339187655,
+          "n_cells": 11
+        },
+        "low": {
+          "rho": -0.7727272727272727,
+          "p": 0.005299487178643862,
+          "n_cells": 11
+        },
+        "med": {
+          "rho": -0.7402787886934417,
+          "p": 0.00918085800313118,
+          "n_cells": 11
+        }
+      }
+    },
+    "qwen2.5-coder:7b-instruct-q4_K_M": {
+      "rho": -0.35231173995891274,
+      "p": 0.044343169376018586,
+      "n_cells": 33,
+      "by_tier": {
+        "high": {
+          "rho": -0.4272727272727273,
+          "p": 0.18994372496542714,
+          "n_cells": 11
+        },
+        "low": {
+          "rho": -0.7699336604071668,
+          "p": 0.005574581301564028,
+          "n_cells": 11
+        },
+        "med": {
+          "rho": -0.320373682108383,
+          "p": 0.336794881547267,
+          "n_cells": 11
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+model,tier,contrast,first_B_mas_better,first_B_single_better,zero_crossing_B,delta_at_min_B,delta_at_max_B
+llama3.2:latest,high,best_mas,,1000,,-0.15344000000000002,-0.050799999999999984
+llama3.2:latest,high,mas_debate,,1000,,-0.14856,-0.12576
+llama3.2:latest,high,mas_hier,,1000,,-0.5310400000000002,-0.045839999999999985
+llama3.2:latest,high,mas_seq,,1000,,-0.14,-0.13232000000000002
+llama3.2:latest,low,best_mas,,1000,7760.042417692679,-0.28651321222980664,0.007096841402835209
+llama3.2:latest,low,mas_debate,,1000,,-0.31748750452162217,-0.13691165991902832
+llama3.2:latest,low,mas_hier,,1000,7387.8718264359495,-0.4054750046353142,0.015385889665889663
+llama3.2:latest,low,mas_seq,,1000,,-0.2777753402153402,-0.09730729558023675
+llama3.2:latest,med,best_mas,,1000,,-0.1464,-0.1405
+llama3.2:latest,med,mas_debate,,1000,,-0.20550000000000004,-0.11350000000000002
+llama3.2:latest,med,mas_hier,,1000,,-0.6976,-0.10610000000000001
+llama3.2:latest,med,mas_seq,,1000,,-0.146,-0.1411

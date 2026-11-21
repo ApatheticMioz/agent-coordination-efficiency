@@ -1,25 +1,36 @@
 #!/usr/bin/env python3
-"""Command-line evaluation runner for EqualCompute-Bench.
+"""Full paper pipeline in one command (build -> run -> audit -> analyze).
 
-Convenience wrapper around src.run to execute the isomorphic token-budget grid.
-
-Usage:
-    # Quick smoke test:
-    python scripts/run_experiments.py --n 2 --trials 1 --budgets 2000 --out results/smoke.jsonl
-
-    # Full grid run:
-    python scripts/run_experiments.py --model gpt-4o-mini --out results/run1.jsonl --drift
+    python scripts/run_experiments.py --model gpt-4o-mini
+    python scripts/run_experiments.py --model Qwen/Qwen2.5-32B-Instruct --base-url http://localhost:8000/v1
 """
-
+import argparse
+import os
+import subprocess
 import sys
-from pathlib import Path
 
-# Add project root to sys.path
-root_dir = Path(__file__).resolve().parent.parent
-if str(root_dir) not in sys.path:
-    sys.path.insert(0, str(root_dir))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-from src.run import main
 
-if __name__ == "__main__":
-    main()
+def sh(*args):
+    print("$ eqbench", " ".join(args), flush=True)
+    r = subprocess.run([sys.executable, "-m", "eqbench", *args], cwd=ROOT)
+    if r.returncode:
+        sys.exit(r.returncode)
+
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--model", required=True)
+ap.add_argument("--base-url")
+ap.add_argument("--config", default="configs/paper.yaml")
+ap.add_argument("--data-dir")
+a, extra = ap.parse_known_args()
+bench = "benchmarks/eqbench_v1.jsonl"
+tag = a.model.replace("/", "_").replace(":", "_")
+out = f"results/{tag}/run.jsonl"
+if not os.path.exists(os.path.join(ROOT, bench)):
+    sh("build", "--config", a.config, "--out", bench, *(["--data-dir", a.data_dir] if a.data_dir else []))
+sh("run", "--config", a.config, "--bench", bench, "--model", a.model, "--out", out,
+   *(["--base-url", a.base_url] if a.base_url else []), *extra)
+sh("audit", out)
+sh("analyze", out, "--bench", bench)

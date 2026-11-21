@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Accuracy (95\% cluster-bootstrap CI) by topology, tier and token budget $B$. Model: \texttt{qwen2.5-coder:7b-instruct-q4\_K\_M}. Bold = best in column.}
+\label{tab:main}
+\begin{tabular}{lcccccccccccc}
+\toprule
+ & \multicolumn{4}{c}{Low (D=0)} & \multicolumn{4}{c}{Medium (D=0.5)} & \multicolumn{4}{c}{High (D=1)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+Topology & 1k & 2k & 4k & 8k & 1k & 2k & 4k & 8k & 1k & 2k & 4k & 8k \\
+\midrule
+Single: CoT & \shortstack{72.2\\[-1pt]\tiny[61,83]} & \shortstack{72.4\\[-1pt]\tiny[61,84]} & \shortstack{72.4\\[-1pt]\tiny[61,83]} & \shortstack{72.4\\[-1pt]\tiny[61,84]} & \shortstack{77.5\\[-1pt]\tiny[72,82]} & \shortstack{84.5\\[-1pt]\tiny[80,89]} & \shortstack{84.5\\[-1pt]\tiny[80,89]} & \shortstack{84.5\\[-1pt]\tiny[80,89]} & \shortstack{69.2\\[-1pt]\tiny[62,75]} & \shortstack{67.6\\[-1pt]\tiny[61,74]} & \shortstack{67.6\\[-1pt]\tiny[61,74]} & \shortstack{67.6\\[-1pt]\tiny[61,74]} \\
+Single: Reflect & \shortstack{71.0\\[-1pt]\tiny[59,82]} & \shortstack{70.5\\[-1pt]\tiny[58,82]} & \shortstack{70.5\\[-1pt]\tiny[59,82]} & \shortstack{70.5\\[-1pt]\tiny[59,82]} & \shortstack{79.0\\[-1pt]\tiny[74,84]} & \shortstack{80.0\\[-1pt]\tiny[74,85]} & \shortstack{79.5\\[-1pt]\tiny[74,84]} & \shortstack{79.5\\[-1pt]\tiny[74,85]} & \shortstack{66.0\\[-1pt]\tiny[58,73]} & \shortstack{68.4\\[-1pt]\tiny[62,75]} & \shortstack{68.4\\[-1pt]\tiny[62,75]} & \shortstack{68.4\\[-1pt]\tiny[61,75]} \\
+Single: Best-of-N & \shortstack{\textbf{74.1}\\[-1pt]\tiny[63,85]} & \shortstack{72.3\\[-1pt]\tiny[60,83]} & \shortstack{74.3\\[-1pt]\tiny[63,85]} & \shortstack{\textbf{76.1}\\[-1pt]\tiny[65,86]} & \shortstack{\textbf{79.5}\\[-1pt]\tiny[75,84]} & \shortstack{\textbf{85.0}\\[-1pt]\tiny[80,90]} & \shortstack{\textbf{87.5}\\[-1pt]\tiny[83,92]} & \shortstack{\textbf{88.0}\\[-1pt]\tiny[84,92]} & \shortstack{\textbf{71.6}\\[-1pt]\tiny[67,76]} & \shortstack{\textbf{74.0}\\[-1pt]\tiny[69,79]} & \shortstack{70.8\\[-1pt]\tiny[65,76]} & \shortstack{70.4\\[-1pt]\tiny[64,76]} \\
+\midrule
+MAS: Sequential & \shortstack{18.1\\[-1pt]\tiny[9,29]} & \shortstack{\textbf{72.5}\\[-1pt]\tiny[61,84]} & \shortstack{\textbf{75.1}\\[-1pt]\tiny[64,86]} & \shortstack{75.1\\[-1pt]\tiny[64,85]} & \shortstack{77.0\\[-1pt]\tiny[71,82]} & \shortstack{74.5\\[-1pt]\tiny[68,80]} & \shortstack{72.5\\[-1pt]\tiny[66,79]} & \shortstack{74.0\\[-1pt]\tiny[68,80]} & \shortstack{58.4\\[-1pt]\tiny[52,65]} & \shortstack{60.0\\[-1pt]\tiny[54,66]} & \shortstack{71.2\\[-1pt]\tiny[64,78]} & \shortstack{71.6\\[-1pt]\tiny[64,78]} \\
+MAS: Hierarchical & \shortstack{11.4\\[-1pt]\tiny[4,21]} & \shortstack{61.0\\[-1pt]\tiny[49,73]} & \shortstack{67.9\\[-1pt]\tiny[55,80]} & \shortstack{69.5\\[-1pt]\tiny[57,81]} & \shortstack{0.0\\[-1pt]\tiny[0,0]} & \shortstack{49.0\\[-1pt]\tiny[40,57]} & \shortstack{74.0\\[-1pt]\tiny[68,80]} & \shortstack{77.0\\[-1pt]\tiny[72,82]} & \shortstack{0.0\\[-1pt]\tiny[0,0]} & \shortstack{54.4\\[-1pt]\tiny[47,62]} & \shortstack{\textbf{76.8}\\[-1pt]\tiny[72,82]} & \shortstack{\textbf{77.6}\\[-1pt]\tiny[72,83]} \\
+MAS: Debate & \shortstack{37.7\\[-1pt]\tiny[26,50]} & \shortstack{25.9\\[-1pt]\tiny[15,38]} & \shortstack{69.0\\[-1pt]\tiny[57,80]} & \shortstack{73.0\\[-1pt]\tiny[62,84]} & \shortstack{77.5\\[-1pt]\tiny[72,83]} & \shortstack{72.5\\[-1pt]\tiny[68,78]} & \shortstack{75.0\\[-1pt]\tiny[69,80]} & \shortstack{79.0\\[-1pt]\tiny[74,84]} & \shortstack{68.0\\[-1pt]\tiny[62,74]} & \shortstack{52.8\\[-1pt]\tiny[46,60]} & \shortstack{68.8\\[-1pt]\tiny[62,75]} & \shortstack{74.0\\[-1pt]\tiny[68,80]} \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,165 @@
+{
+  "Qwen3.8-27B-AWQ-INT4": {
+    "H1_low_single_dominates": {
+      "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+      "budgets_satisfied": "1/4",
+      "verdict": "partially supported",
+      "mean_COR_low_MAS": 0.6573,
+      "COR_gt_0.35": true
+    },
+    "H2_med_parity_or_superiority": {
+      "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+      "superior_budgets": [],
+      "equivalent_budgets": [
+        8000
+      ],
+      "inferior_budgets": [
+        1000,
+        4000
+      ],
+      "inconclusive_budgets": [
+        2000
+      ],
+      "verdict": "partially supported"
+    },
+    "H2_high_parity_or_superiority": {
+      "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+      "superior_budgets": [],
+      "equivalent_budgets": [
+        2000,
+        4000,
+        8000
+      ],
+      "inferior_budgets": [
+        1000
+      ],
+      "inconclusive_budgets": [],
+      "verdict": "partially supported"
+    },
+    "RQ2_inversion_multi_x_D": {
+      "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+      "coef": 0.061,
+      "ci": [
+        -0.0211,
+        0.1432
+      ],
+      "p": 0.14545887362058896,
+      "verdict": "not supported"
+    },
+    "RQ3_COR_accuracy": {
+      "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+      "coef": 0.3919,
+      "p": 9.208242197807633e-15,
+      "cell_spearman_rho": -0.4047,
+      "verdict": "not supported"
+    }
+  },
+  "llama3.2:latest": {
+    "H1_low_single_dominates": {
+      "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+      "budgets_satisfied": "2/4",
+      "verdict": "partially supported",
+      "mean_COR_low_MAS": 0.6414,
+      "COR_gt_0.35": true
+    },
+    "H2_med_parity_or_superiority": {
+      "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+      "superior_budgets": [],
+      "equivalent_budgets": [],
+      "inferior_budgets": [
+        1000,
+        2000,
+        4000,
+        8000
+      ],
+      "inconclusive_budgets": [],
+      "verdict": "not supported"
+    },
+    "H2_high_parity_or_superiority": {
+      "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+      "superior_budgets": [],
+      "equivalent_budgets": [],
+      "inferior_budgets": [
+        1000,
+        2000,
+        4000
+      ],
+      "inconclusive_budgets": [
+        8000
+      ],
+      "verdict": "not supported"
+    },
+    "RQ2_inversion_multi_x_D": {
+      "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+      "coef": 0.061,
+      "ci": [
+        -0.0211,
+        0.1432
+      ],
+      "p": 0.14545887362058896,
+      "verdict": "not supported"
+    },
+    "RQ3_COR_accuracy": {
+      "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+      "coef": 0.3919,
+      "p": 9.208242197807633e-15,
+      "cell_spearman_rho": -0.4315,
+      "verdict": "not supported"
+    }
+  },
+  "qwen2.5-coder:7b-instruct-q4_K_M": {
+    "H1_low_single_dominates": {
+      "criterion": "for every budget, each MAS minus cross-fitted best single has 95% CI < 0",
+      "budgets_satisfied": "1/4",
+      "verdict": "partially supported",
+      "mean_COR_low_MAS": 0.705,
+      "COR_gt_0.35": true
+    },
+    "H2_med_parity_or_superiority": {
+      "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+      "superior_budgets": [],
+      "equivalent_budgets": [],
+      "inferior_budgets": [
+        2000,
+        4000,
+        8000
+      ],
+      "inconclusive_budgets": [
+        1000
+      ],
+      "verdict": "not supported"
+    },
+    "H2_high_parity_or_superiority": {
+      "criterion": "best MAS vs best single (cross-fitted): CI_lo > 0 (superior) or TOST within +-0.05 (parity)",
+      "superior_budgets": [
+        4000,
+        8000
+      ],
+      "equivalent_budgets": [],
+      "inferior_budgets": [
+        2000
+      ],
+      "inconclusive_budgets": [
+        1000
+      ],
+      "verdict": "partially supported"
+    },
+    "RQ2_inversion_multi_x_D": {
+      "criterion": "coefficient of multi:D > 0 with p < 0.05 (task-clustered SEs)",
+      "coef": 0.061,
+      "ci": [
+        -0.0211,
+        0.1432
+      ],
+      "p": 0.14545887362058896,
+      "verdict": "not supported"
+    },
+    "RQ3_COR_accuracy": {
+      "criterion": "row-level coefficient on COR < 0 with p < 0.05 (tier+budget controls)",
+      "coef": 0.3919,
+      "p": 9.208242197807633e-15,
+      "cell_spearman_rho": -0.1458,
+      "verdict": "not supported"
+    }
+  }
+}

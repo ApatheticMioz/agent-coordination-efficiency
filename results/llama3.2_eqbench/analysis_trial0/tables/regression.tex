@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\caption{OLS with task-clustered standard errors. $D$ = nominal decomposability, $\mathrm{lb}=\log_2(B/B_{\min})$, multi = 1 for multi-agent topologies.}
+\label{tab:reg}
+\begin{tabular}{llrrr}
+\toprule
+Model & Term & Coef. & 95\% CI & $p$ \\
+\midrule
+M1 & \texttt{multi} & -0.306 & [-0.379, -0.232] & 3.67e-16*** \\
+M1 & \texttt{multi:D} & +0.009 & [-0.088, +0.106] & 0.857 \\
+M1 & \texttt{multi:lb} & +0.088 & [+0.055, +0.120] & 1.02e-07*** \\
+M1 & \texttt{multi:D:lb} & -0.006 & [-0.048, +0.037] & 0.796 \\
+M2 & \texttt{C(topology, Treatment('single\_cot'))[mas\_debate]:D} & +0.085 & [+0.013, +0.157] & 0.0199* \\
+M2 & \texttt{C(topology, Treatment('single\_cot'))[mas\_hier]:D} & +0.009 & [-0.052, +0.069] & 0.776 \\
+M2 & \texttt{C(topology, Treatment('single\_cot'))[mas\_seq]:D} & +0.037 & [-0.032, +0.106] & 0.293 \\
+M2 & \texttt{C(topology, Treatment('single\_cot'))[single\_bon]:D} & -0.055 & [-0.116, +0.006] & 0.0772 \\
+M2 & \texttt{C(topology, Treatment('single\_cot'))[single\_cot]:D} & +0.018 & [-0.048, +0.084] & 0.587 \\
+M2 & \texttt{C(topology, Treatment('single\_cot'))[single\_reflect]:D} & +0.166 & [+0.080, +0.251] & 0.000146*** \\
+M3 & \texttt{cor} & +0.159 & [+0.034, +0.284] & 0.0124* \\
+M4 & \texttt{cor} & -0.015 & [-0.265, +0.236] & 0.909 \\
+M4 & \texttt{cor:D} & +0.375 & [+0.062, +0.689] & 0.019* \\
+\bottomrule
+\end{tabular}
+\end{table}

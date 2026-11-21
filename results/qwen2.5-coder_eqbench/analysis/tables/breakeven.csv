@@ -1,0 +1,13 @@
+model,tier,contrast,first_B_mas_better,first_B_single_better,zero_crossing_B,delta_at_min_B,delta_at_max_B
+qwen2.5-coder:7b-instruct-q4_K_M,high,best_mas,4000.0,2000,3204.154251626212,-0.01952,0.06784000000000003
+qwen2.5-coder:7b-instruct-q4_K_M,high,mas_debate,8000.0,2000,4315.804845283498,-0.018879999999999994,0.04808
+qwen2.5-coder:7b-instruct-q4_K_M,high,mas_hier,4000.0,1000,3320.725500430371,-0.6992800000000001,0.08328
+qwen2.5-coder:7b-instruct-q4_K_M,high,mas_seq,,1000,3662.8521790293826,-0.11640000000000002,0.026879999999999987
+qwen2.5-coder:7b-instruct-q4_K_M,low,best_mas,,1000,1955.2969627610419,-0.3294630769230769,-0.016280534903692797
+qwen2.5-coder:7b-instruct-q4_K_M,low,mas_debate,,1000,,-0.33268102564102564,-0.005631561771561757
+qwen2.5-coder:7b-instruct-q4_K_M,low,mas_hier,,1000,,-0.5944899145299145,-0.03621543859649122
+qwen2.5-coder:7b-instruct-q4_K_M,low,mas_seq,,1000,1957.6967236343114,-0.5262232995762407,0.013917894736842107
+qwen2.5-coder:7b-instruct-q4_K_M,med,best_mas,,2000,,-0.019899999999999998,-0.1003
+qwen2.5-coder:7b-instruct-q4_K_M,med,mas_debate,,2000,,-0.006999999999999995,-0.08010000000000002
+qwen2.5-coder:7b-instruct-q4_K_M,med,mas_hier,,1000,,-0.7801,-0.0974
+qwen2.5-coder:7b-instruct-q4_K_M,med,mas_seq,,2000,,-0.011500000000000002,-0.13040000000000002

@@ -1,0 +1,28 @@
+# Main experiment of the paper. Any change here changes the config hash -> use a new --out file.
+build:
+  tiers: [low, med, high]
+  n: 50              # instances per tier (proposal Sec. 9.1)
+  seed: 0
+  fever_k: 5         # K independent claims per D_high instance (250 claims)
+  hotpot_distractors: 0
+
+run:
+  bench: benchmarks/eqbench_v1.jsonl
+  topologies: [single_cot, single_reflect, single_bon, mas_seq, mas_hier, mas_debate]
+  budgets: [1000, 2000, 4000, 8000]
+  trials: 3
+  threads: 8
+  seed: 0
+  traces: true
+
+cfg:                 # topology knobs (defaults shown; see eqbench/config.py)
+  temperature: 0.2   # proposal: tau = 0.2
+  temp_diverse: 0.7
+  b_terminal: 256
+  bon_max_n: 16
+  bon_sample_tokens: 350
+  reflect_rounds: 3
+  max_workers: 5
+  debate_agents: 3
+  debate_rounds: 2
+  drift: true        # embedding drift per handoff (DPI proxy); telemetry only, not in config hash

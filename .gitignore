@@ -27,10 +27,18 @@
 *.dvi
 *.ps
 *.pdf
-# Allow final compiled proposal/report PDFs to be tracked
+# Allow final compiled proposal/report PDFs and publication figure PDFs to be tracked
 !*proposal*.pdf
 !*Proposal*.pdf
 !reports/*.pdf
+!reports/final paper/*.pdf
+!reports/final paper/figures/*.pdf
+
+# Exclude large SQLite response caches, raw trace dumps (>50MB), and build metadata
+*.sqlite
+*.sqlite-*
+*run.traces.jsonl
+*.egg-info/
 
 # Exclude course assignment handouts (not part of the research corpus)
 *Assignment*handout*.pdf

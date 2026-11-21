@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eqbench"
+version = "1.0.0"
+description = "EqualCompute-Bench: single- vs multi-agent LLM systems under isomorphic token budgets"
+requires-python = ">=3.10"
+dependencies = [
+  "openai>=1.40", "tiktoken>=0.7", "numpy>=1.26", "pandas>=2.1", "scipy>=1.11",
+  "statsmodels>=0.14", "matplotlib>=3.8", "tqdm>=4.66", "pyyaml>=6", "datasets>=2.19", "tabulate>=0.9",
+]
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+dotenv = ["python-dotenv>=1.0"]
+
+[project.scripts]
+eqbench = "eqbench.cli:main"
+
+[tool.setuptools]
+packages = ["eqbench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

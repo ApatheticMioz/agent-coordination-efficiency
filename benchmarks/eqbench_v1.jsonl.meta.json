@@ -1,0 +1,53 @@
+{
+  "sha256": "ed6ae86cdf96b29aef020380c72c4bb16e69de4f5fc0153b8b57fe5be4cfcdc0",
+  "n_tasks": 150,
+  "build_args": {
+    "tiers": [
+      "low",
+      "med",
+      "high"
+    ],
+    "n": 50,
+    "seed": 0,
+    "fever_k": 5,
+    "hotpot_distractors": 0,
+    "data_dir": null
+  },
+  "tiers": {
+    "low": {
+      "n": 50,
+      "D": 0.0,
+      "kinds": {
+        "hotpot": 25,
+        "gsm8k": 25
+      },
+      "prompt_tokens_min": 49,
+      "prompt_tokens_median": 131,
+      "prompt_tokens_max": 514
+    },
+    "med": {
+      "n": 50,
+      "D": 0.5,
+      "kinds": {
+        "rubric": 50
+      },
+      "prompt_tokens_min": 222,
+      "prompt_tokens_median": 363,
+      "prompt_tokens_max": 818
+    },
+    "high": {
+      "n": 50,
+      "D": 1.0,
+      "kinds": {
+        "fever": 50
+      },
+      "prompt_tokens_min": 260,
+      "prompt_tokens_median": 362,
+      "prompt_tokens_max": 527
+    }
+  },
+  "tokenizer": {
+    "name": "o200k_base",
+    "exact": true
+  }
+}

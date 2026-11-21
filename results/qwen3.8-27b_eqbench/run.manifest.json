@@ -1,0 +1,284 @@
+{
+  "sessions": [
+    {
+      "started": "2026-11-21T08:14:28+0000",
+      "argv": [
+        "/workspace/agent-coordination-efficiency/eqbench/__main__.py",
+        "run",
+        "--config",
+        "configs/paper.yaml",
+        "--model",
+        "Qwen3.8-27B-AWQ-INT4",
+        "--base-url",
+        "http://127.0.0.1:8000/v1",
+        "--api-key",
+        "vllm",
+        "--embed-model",
+        "nomic-embed-text",
+        "--embed-base-url",
+        "http://127.0.0.1:11434/v1",
+        "--embed-api-key",
+        "ollama",
+        "--trials",
+        "1",
+        "--threads",
+        "8",
+        "--out",
+        "results/qwen3.8-27b_eqbench/run.jsonl"
+      ],
+      "host": "b82f7576a523",
+      "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+      "versions": {
+        "python": "3.12.3",
+        "eqbench": "1.0.0",
+        "openai": "3.57.0",
+        "tiktoken": "0.14.0",
+        "numpy": "2.3.5",
+        "pandas": "3.1.1",
+        "scipy": "1.18.1",
+        "statsmodels": "0.15.0"
+      },
+      "git_commit": null,
+      "threads": 8
+    },
+    {
+      "started": "2026-11-21T14:05:51+0000",
+      "argv": [
+        "/workspace/agent-coordination-efficiency/eqbench/__main__.py",
+        "run",
+        "--config",
+        "configs/paper.yaml",
+        "--model",
+        "Qwen3.8-27B-AWQ-INT4",
+        "--base-url",
+        "http://127.0.0.1:8000/v1",
+        "--api-key",
+        "vllm",
+        "--embed-model",
+        "nomic-embed-text",
+        "--embed-base-url",
+        "http://127.0.0.1:11434/v1",
+        "--embed-api-key",
+        "ollama",
+        "--trials",
+        "1",
+        "--threads",
+        "8",
+        "--out",
+        "results/qwen3.8-27b_eqbench/run.jsonl"
+      ],
+      "host": "b82f7576a523",
+      "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+      "versions": {
+        "python": "3.12.3",
+        "eqbench": "1.0.0",
+        "openai": "3.57.0",
+        "tiktoken": "0.14.0",
+        "numpy": "2.3.5",
+        "pandas": "3.1.1",
+        "scipy": "1.18.1",
+        "statsmodels": "0.15.0"
+      },
+      "git_commit": null,
+      "threads": 8
+    },
+    {
+      "started": "2026-11-21T14:37:47+0000",
+      "argv": [
+        "/workspace/agent-coordination-efficiency/eqbench/__main__.py",
+        "run",
+        "--config",
+        "configs/paper.yaml",
+        "--model",
+        "Qwen3.8-27B-AWQ-INT4",
+        "--base-url",
+        "http://127.0.0.1:8000/v1",
+        "--api-key",
+        "vllm",
+        "--embed-model",
+        "nomic-embed-text",
+        "--embed-base-url",
+        "http://127.0.0.1:11434/v1",
+        "--embed-api-key",
+        "ollama",
+        "--trials",
+        "1",
+        "--threads",
+        "1",
+        "--out",
+        "results/qwen3.8-27b_eqbench/run.jsonl"
+      ],
+      "host": "b82f7576a523",
+      "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+      "versions": {
+        "python": "3.12.3",
+        "eqbench": "1.0.0",
+        "openai": "3.57.0",
+        "tiktoken": "0.14.0",
+        "numpy": "2.3.5",
+        "pandas": "3.1.1",
+        "scipy": "1.18.1",
+        "statsmodels": "0.15.0"
+      },
+      "git_commit": null,
+      "threads": 1
+    },
+    {
+      "started": "2026-11-21T14:40:42+0000",
+      "argv": [
+        "/workspace/agent-coordination-efficiency/eqbench/__main__.py",
+        "run",
+        "--config",
+        "configs/paper.yaml",
+        "--model",
+        "Qwen3.8-27B-AWQ-INT4",
+        "--base-url",
+        "http://127.0.0.1:8000/v1",
+        "--api-key",
+        "vllm",
+        "--embed-model",
+        "nomic-embed-text",
+        "--embed-base-url",
+        "http://127.0.0.1:11434/v1",
+        "--embed-api-key",
+        "ollama",
+        "--trials",
+        "1",
+        "--threads",
+        "8",
+        "--out",
+        "results/qwen3.8-27b_eqbench/run.jsonl"
+      ],
+      "host": "b82f7576a523",
+      "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+      "versions": {
+        "python": "3.12.3",
+        "eqbench": "1.0.0",
+        "openai": "3.57.0",
+        "tiktoken": "0.14.0",
+        "numpy": "2.3.5",
+        "pandas": "3.1.1",
+        "scipy": "1.18.1",
+        "statsmodels": "0.15.0"
+      },
+      "git_commit": null,
+      "threads": 8
+    }
+  ],
+  "benchmark": {
+    "path": "/workspace/agent-coordination-efficiency/benchmarks/eqbench_v1.jsonl",
+    "sha256": "ed6ae86cdf96b29aef020380c72c4bb16e69de4f5fc0153b8b57fe5be4cfcdc0",
+    "n_tasks": 150,
+    "build_args": {
+      "tiers": [
+        "low",
+        "med",
+        "high"
+      ],
+      "n": 50,
+      "seed": 0,
+      "fever_k": 5,
+      "hotpot_distractors": 0,
+      "data_dir": null
+    },
+    "tiers": {
+      "low": {
+        "n": 50,
+        "D": 0.0,
+        "kinds": {
+          "hotpot": 25,
+          "gsm8k": 25
+        },
+        "prompt_tokens_min": 49,
+        "prompt_tokens_median": 131,
+        "prompt_tokens_max": 514
+      },
+      "med": {
+        "n": 50,
+        "D": 0.5,
+        "kinds": {
+          "rubric": 50
+        },
+        "prompt_tokens_min": 222,
+        "prompt_tokens_median": 363,
+        "prompt_tokens_max": 818
+      },
+      "high": {
+        "n": 50,
+        "D": 1.0,
+        "kinds": {
+          "fever": 50
+        },
+        "prompt_tokens_min": 260,
+        "prompt_tokens_median": 362,
+        "prompt_tokens_max": 527
+      }
+    },
+    "tokenizer": {
+      "name": "o200k_base",
+      "exact": true
+    }
+  },
+  "cfg": {
+    "temperature": 0.2,
+    "temp_diverse": 0.7,
+    "temp_debate_later": 0.2,
+    "temp_terminal": 0.0,
+    "b_terminal": 256,
+    "min_gen": 24,
+    "bon_max_n": 16,
+    "bon_sample_tokens": 350,
+    "reflect_rounds": 3,
+    "reflect_first_frac": 0.5,
+    "reflect_round_frac": 0.6,
+    "handoff_tokens": 100,
+    "handoff_fallback_tokens": 150,
+    "seq_decomp_frac": 0.25,
+    "seq_decomp_max_out": 160,
+    "seq_verifier_frac": 0.25,
+    "seq_verifier_extra": 300,
+    "max_workers": 5,
+    "hier_coord_frac": 0.25,
+    "hier_coord_max_out": 200,
+    "hier_agg_reserve_frac": 0.2,
+    "hier_agg_reserve_max": 600,
+    "debate_agents": 3,
+    "debate_rounds": 2,
+    "debate_max_out": 0,
+    "terminal_context_tokens": 1500,
+    "drift": true
+  },
+  "cfg_hash": "f0049d96ad76",
+  "prompts_hash": "b38020ca0282",
+  "bench_sha": "ed6ae86cdf96b29aef020380c72c4bb16e69de4f5fc0153b8b57fe5be4cfcdc0",
+  "eqbench_version": "1.0.0",
+  "llm": {
+    "model": "Qwen3.8-27B-AWQ-INT4",
+    "provider": "openai-compatible",
+    "base_url": "http://127.0.0.1:8000/v1",
+    "rpm": 0.0,
+    "supports_n": true,
+    "disable_thinking": true,
+    "reasoning_model": false
+  },
+  "tokenizer": {
+    "name": "o200k_base",
+    "exact": true
+  },
+  "topologies": [
+    "single_cot",
+    "single_reflect",
+    "single_bon",
+    "mas_seq",
+    "mas_hier",
+    "mas_debate"
+  ],
+  "budgets": [
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "trials": 1,
+  "seed": 0
+}

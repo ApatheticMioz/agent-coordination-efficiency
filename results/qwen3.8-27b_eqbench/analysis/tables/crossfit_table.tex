@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Best MAS $-$ best single-agent accuracy (cross-fitted selection), 95\% bootstrap CI, sign-flip permutation $p$ (Holm-adjusted) and TOST equivalence.}
+\label{tab:crossfit}
+\begin{tabular}{llrrrc}
+\toprule
+Tier & $B$ & $\Delta$ & 95\% CI & $p_{\mathrm{Holm}}$ & Equiv. \\
+\midrule
+Low (D=0) & 1000 & -16.0 & [-26.7, -6.7] & 0.0312* & no \\
+Low (D=0) & 2000 & +0.4 & [-4.3, +5.7] & 1 & yes \\
+Low (D=0) & 4000 & -5.3 & [-10.9, -0.9] & 0.413 & no \\
+Low (D=0) & 8000 & -1.9 & [-6.7, +2.0] & 1 & no \\
+Medium (D=0.5) & 1000 & -16.0 & [-28.3, -4.0] & 0.117 & no \\
+Medium (D=0.5) & 2000 & -4.4 & [-11.8, +3.5] & 1 & no \\
+Medium (D=0.5) & 4000 & -8.1 & [-14.3, -2.8] & 0.0555 & no \\
+Medium (D=0.5) & 8000 & +1.8 & [-0.1, +3.9] & 0.692 & yes \\
+High (D=1) & 1000 & -6.9 & [-13.2, -1.6] & 0.198 & no \\
+High (D=1) & 2000 & -1.5 & [-4.4, +1.2] & 1 & yes \\
+High (D=1) & 4000 & -0.6 & [-2.0, +0.9] & 1 & yes \\
+High (D=1) & 8000 & -1.3 & [-3.3, +0.6] & 1 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,605 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% --- Core Packages (Standard IEEEtran-Compatible) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+% Float placement: allow fuller float areas so the many full-width figures do not queue past their text.
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+\renewcommand{\dblfloatpagefraction}{0.80}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+
+\begin{document}
+
+\title{When Does Teamwork Help? Task Decomposability and Two-Boundary Model-Capability Gating of Multi-Agent LLM Coordination Under Equal Compute Budgets}
+
+\author{
+\IEEEauthorblockN{Muddassir Asghar (23i-2577) and M. Abdullah Ali (23i-2523)}
+\IEEEauthorblockA{\textit{Department of Artificial Intelligence \& Data Science, School of Computing}\\
+\textit{National University of Computer and Emerging Sciences (FAST-NUCES)}, Islamabad, Pakistan\\
+\textit{Methods in Business Research (MG 3010), Fall 2026} --- Dr.\ Qurat Ul Ain, Ms.\ Zonera Anjum, Ms.\ Maryam Sana}
+}
+
+\maketitle
+
+\begin{abstract}
+Multi-agent Large Language Model (LLM) systems are increasingly used to automate enterprise workflows, yet equal-budget studies find that single agents match or beat multi-agent teams on coupled reasoning. We ask when coordination pays for its token overhead. Using \texttt{EqualCompute-Bench}, a deterministic token ledger with a reserved answer pool, we ran $10{,}800$ paired runs ($150$ frozen tasks in three decomposability tiers $\mathcal{D} \in \{0, 0.5, 1\}$ $\times$ six topologies $\times$ four budgets $B \in \{1\text{k}, 2\text{k}, 4\text{k}, 8\text{k}\}$) on three open-weight models of increasing capability (Llama3.2-3B, Qwen2.5-Coder-7B, Qwen3.8-27B-AWQ), plus $620$ repeat-trial runs. Multi-agent systems were significantly better than the cross-fitted best single agent in only one region: the 7B model on fully decomposable claim verification at $B \ge 4\text{k}$ ($\Delta = +6.8$ and $+7.5$ pp, Holm $p = 0.043$ and $0.024$; estimated crossover $B \approx 3{,}227$). The 3B model never crossed over, and at 27B single agents reached $\approx 90\%$ on the same tier, where the best multi-agent topology was statistically equivalent (TOST $\pm 5$ pp, $p \le 0.014$) rather than superior. A three-scale interaction model agrees (architecture$\times\mathcal{D}$ increment $+0.164$ at 7B, $p = 0.003$; $-0.008$ at 27B, $p = 0.88$) but is sensitive to the tightest budget. In a routing case study, a single agent at 27B matches debate's accuracy ($88.8\%$) with $75.5\%$ fewer tokens.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-Agent Systems, Large Language Models, Task Decomposability, Coordination Overhead, Equal-Compute Evaluation, Model Capability.
+\end{IEEEkeywords}
+
+% =========================================================================
+\section{Introduction}
+% =========================================================================
+Multi-agent Large Language Model (LLM) frameworks have moved rapidly from social simulation~\cite{park2023generative} to software engineering and workflow automation, with systems such as AutoGen~\cite{wu2024autogen}, MetaGPT~\cite{hong2024metagpt}, and ChatDev~\cite{qian2024chatdev}. By decomposing tasks across specialized roles---planners, workers, critics, and aggregators---Multi-Agent Systems (MAS) promise modular reasoning beyond single-prompt inference~\cite{xi2025rise}. In production, however, every agent-to-agent message costs tokens and latency~\cite{he2025llm, mohammadi2025evaluation}. In \textit{ACM TOSEM}, He et al.~\cite{he2025llm} identify cost and the lack of rigorous evaluation as open challenges for software-engineering MAS, and in \textit{Applied Intelligence}, Gabauer~\cite{gabauer2026llm} reviews LLM agent systems, argues for hybrid architectures, and calls for stronger evaluation frameworks.
+
+Tran and Kiela~\cite{tran2026single} isolated the efficiency question directly: matching thinking-token budgets on multi-hop reasoning (FRAMES and four-hop MuSiQue), they found that single-agent systems match or outperform MAS and explained the result with the Data Processing Inequality (DPI)~\cite{cover2006elements}. Single-agent test-time scaling~\cite{snell2025scaling, wang2023self} likewise spends extra tokens inside one context and avoids inter-agent overhead, and Gao et al.~\cite{gao2025single} report that the benefit of MAS over single agents shrinks as model capability improves. Earlier cost-reduction work, such as BudgetMLAgent~\cite{gandhi2024budgetmlagent}, cut cost by $94.2\%$ by pairing no-cost Gemini models with occasional GPT-4 calls, so its savings come partly from changing the underlying model rather than the coordination structure.
+
+Two boundary conditions remain open. First, the equal-budget evidence~\cite{tran2026single} comes from coupled multi-hop reasoning, where each step depends on the previous one; it is unknown whether MAS catches up on embarrassingly parallel workloads as Task Decomposability ($\mathcal{D}$) rises. Second, no equal-compute study we are aware of spans compact ($3\text{B}$), mid-scale ($7\text{B}$), and strong ($27\text{B}$) open-weight models under one token ledger, which is needed to locate both a lower floor (where orchestration fails) and an upper ceiling (where one agent already suffices).
+
+\textbf{Research Gap.} Recent reviews~\cite{gabauer2026llm, he2025llm, mohammadi2025evaluation} and compute-normalized comparisons~\cite{tran2026single, gao2025single} leave four gaps: (\textbf{G1}) unbounded or unmatched token budgets between MAS and single-agent baselines~\cite{wu2024autogen, du2024improving}; (\textbf{G2}) savings confounded with substitution of a different model~\cite{gandhi2024budgetmlagent}; (\textbf{G3}) restriction to sequential ($\mathcal{D}\approx 0$) benchmarks~\cite{tran2026single}; and (\textbf{G4}) no same-protocol test across model scales, and no control for budget starvation when relating coordination overhead to accuracy.
+
+\textbf{Novelty.} Unlike prior equal-budget studies, we vary task decomposability and model capability jointly under one deterministic two-phase token ledger. The ledger keeps the base model identical within every comparison, bills every repeated task ingestion and handoff as coordination, and reserves a $256$-token pool for the final answer so that tight budgets do not silently truncate outputs.
+
+\textbf{Contributions.} This paper makes five verifiable contributions:
+\begin{enumerate}
+    \item \textbf{Builds} \texttt{EqualCompute-Bench}, a two-phase token ledger ($B = B_{\text{delib}} + 256$, \texttt{o200k\_base} metering) and a frozen $150$-task benchmark, and runs $11{,}420$ executions across three model scales with $0$ unresolved errors and $100\%$ compliance with $T_{\text{total}} \le B$.
+    \item \textbf{Locates} a two-boundary capability pattern for MAS superiority: significant cross-fitted gains appear only for the $7\text{B}$ model on $\mathcal{D}_{\text{High}}$ at $B \ge 4\text{k}$ ($+6.8$ and $+7.5$ pp; crossover $B \approx 3{,}227$). The $3\text{B}$ model never crosses over, and the $27\text{B}$ model reaches TOST equivalence rather than superiority at $2\text{k}$--$8\text{k}$.
+    \item \textbf{Tests} the pattern in a three-scale interaction regression (\texttt{M5}, $N{=}10{,}800$; 7B increment $+0.164$, $p = 0.003$; 27B increment $-0.008$, $p = 0.88$) and reports when it holds: under a starvation filter but not when all $1\text{k}$ runs are dropped.
+    \item \textbf{Shows} that the positive raw association between coordination overhead ratio ($\text{COR}$) and accuracy (pooled $\beta = +0.392$) is produced by $B{=}1\text{k}$ budget starvation: across non-starved multi-agent cells, Spearman $\rho(\text{COR}, \text{acc})$ is negative at every scale ($-0.690$, $-0.352$, $-0.682$).
+    \item \textbf{Quantifies} the operational stakes on the $150$-task mixed workload: decomposability-aware routing raises $7\text{B}$ accuracy to $79.53\%$ ($4\text{k}$), while at $27\text{B}$ a single chain-of-thought agent ($88.75\%$, $1{,}109.9$ tokens) matches $8\text{k}$ debate ($88.80\%$) with $75.5\%$ fewer tokens.
+\end{enumerate}
+
+\textbf{Paper Organization.} The rest of this paper is organized as follows. Section~\ref{sec:lit} reviews related work and the gaps it leaves. Section~\ref{sec:theory} presents the conceptual model, equations, and hypotheses. Section~\ref{sec:method} describes the benchmark, harness, models, and statistical protocol. Section~\ref{sec:results} reports results, and Section~\ref{sec:robust} reports robustness checks. Section~\ref{sec:case} presents the routing case study, Section~\ref{sec:valid} discusses threats to validity, and Section~\ref{sec:conc} concludes.
+
+% =========================================================================
+\section{Literature Review and Gap Synthesis}\label{sec:lit}
+% =========================================================================
+
+\subsection{Conversable and Role-Specialized Multi-Agent Paradigms}
+Role decomposition and conversation graphs let LLM teams tackle structured multi-step workflows. Generative Agents~\cite{park2023generative} combined memory streams with reflection in a sandbox of $25$ simulated characters and evaluated believability with human raters. AutoGen~\cite{wu2024autogen}, MetaGPT~\cite{hong2024metagpt}, ChatDev~\cite{qian2024chatdev}, and AgentVerse~\cite{chen2024agentverse} formalized conversation patterns and Standard Operating Procedures (SOPs), while multi-agent debate~\cite{du2024improving, liang2024encouraging} improved arithmetic and factual answers over iterative critique rounds. He et al.~\cite{he2025llm} survey MAS across the software development lifecycle and list cost and evaluation methodology among the open challenges. Xi et al.~\cite{xi2025rise} survey agent architectures and the conditions under which multi-agent collaboration is useful.
+
+\subsection{Compute-Normalized Evaluation and Model Confounding}
+Mohammadi et al.~\cite{mohammadi2025evaluation} survey agent evaluation (e.g., GAIA, AgentBench) and identify cost-efficiency and reliability as under-measured. BudgetMLAgent~\cite{gandhi2024budgetmlagent} reduced the average per-run cost on MLAgentBench from $\$0.931$ (GPT-4 single agent) to $\$0.054$ while raising average success from $22.72\%$ to $32.95\%$; because its base agent runs on no-cost Gemini models with GPT-4 cascades, topology and model choice change together. Single-agent test-time compute methods---Self-Consistency (\texttt{Best-of-N})~\cite{wang2023self}, Reflexion~\cite{shinn2023reflexion}, and compute-optimal search~\cite{snell2025scaling}---show that spending extra inference budget within one agent yields strong gains without cross-agent overhead, although Huang et al.~\cite{huang2024large} caution that intrinsic self-correction without external feedback is unreliable. Gabauer~\cite{gabauer2026llm} systematically reviews LLM agent systems and argues for hybrid architectures together with stronger, standardized evaluation.
+
+\subsection{Information Loss, Communication Overhead, and Capability}
+Tran and Kiela~\cite{tran2026single} matched thinking-token budgets for Qwen3, DeepSeek-R1-Distill-Llama, and Gemini~2.5 models on multi-hop reasoning and found that single agents match or beat MAS under compute parity, invoking the DPI~\cite{cover2006elements} to explain why lossy natural-language handoffs cannot add information. Balasubramanian et al.~\cite{balasubramanian2026survey} survey agent-to-agent communication protocols and their trade-offs. Several methods aim to reduce communication: Markov-chain debate~\cite{sun2025towards} structures claim verification for hallucination detection, Chain-of-Agents~\cite{zhang2024chain} splits long inputs across sequential workers, DyLAN~\cite{liu2024dynamic} and Agent-Oriented Planning~\cite{li2025agent} select or plan agent contributions dynamically, and DarkForest~\cite{li2026darkforest} clusters semantically equivalent candidate answers into a calibrated belief state, reducing token consumption by up to $6.5\times$. Cascade designs~\cite{gao2025single, tian2025beyond} combine single- and multi-agent paths; Gao et al.~\cite{gao2025single} report $1.1$--$12\%$ accuracy gains with up to $20\%$ lower deployment cost. None of these studies varies task decomposability and model capability together under one strict token budget.
+
+\subsection{Gap-Based Comparison Matrix}
+Table~\ref{tab:lit_gap} compares $12$ recent studies (2023--2026) by method, data, findings, and the gaps (\textbf{G1}--\textbf{G4}) they leave; the last row is this study. Table~\ref{tab:base_ext} contrasts our design with the two closest budget-aware designs.
+
+\begin{table*}[!t]
+\centering
+\caption{Gap-Based Literature Comparison Across Recent Multi-Agent and Compute-Normalized LLM Studies (2023--2026).}
+\label{tab:lit_gap}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}p{2.25cm} c p{2.45cm} p{2.35cm} p{3.15cm} p{3.85cm}@{}}
+\toprule
+\textbf{Study} & \textbf{Year} & \textbf{Theory / Method} & \textbf{Context / Data} & \textbf{Key Findings} & \textbf{Limitations / Research Gap} \\
+\midrule
+Park et al.~\cite{park2023generative} & 2023 & Generative agent sandbox & 25 simulated agents; human-rated & Memory and reflection yield believable behavior & Qualitative evaluation; no token budget (\textbf{G1}) \\
+Wang et al.~\cite{wang2023self} & 2023 & Self-Consistency (BoN) & GSM8K, SVAMP, StrategyQA, etc. & Majority voting over CoT samples boosts accuracy & Single-agent only; no MAS comparison (\textbf{G3}) \\
+Wu et al.~\cite{wu2024autogen} & 2024 & AutoGen conversation framework & MATH, retrieval QA, ALFWorld, etc. & Multi-agent conversation improves task success & Unbounded dialogue turns; no budget parity (\textbf{G1}) \\
+Hong et al.~\cite{hong2024metagpt} & 2024 & MetaGPT SOP roles & HumanEval, MBPP, SoftwareDev & Structured artifacts reduce cascading errors & No equal-budget CoT/BoN baseline (\textbf{G1}) \\
+Du et al.~\cite{du2024improving} & 2024 & Multi-agent debate & Arithmetic, GSM8K, MMLU, biographies & Multi-round critique improves factuality & Token spend multiplies vs.\ baseline (\textbf{G1}) \\
+Gandhi et al.~\cite{gandhi2024budgetmlagent} & 2024 & Cost-aware LLM cascade & MLAgentBench & $94.2\%$ cost cut; success $22.72\% \to 32.95\%$ & Topology confounded with model choice (\textbf{G2}) \\
+Zhang et al.~\cite{zhang2024chain} & 2024 & Chain-of-Agents & Long-context QA and summarization & Sequential workers beat full-context and RAG & Driven by input length, not $\mathcal{D}$ (\textbf{G3}) \\
+He et al.~\cite{he2025llm} & 2025 & Literature review (SE MAS) & Software engineering & Maps MAS across SDLC; cost and evaluation open & Review; no controlled benchmark (\textbf{G1}) \\
+Mohammadi et al.~\cite{mohammadi2025evaluation} & 2025 & Evaluation survey & GAIA, AgentBench, etc. & Cost and reliability under-measured & Survey; no causal test (\textbf{G1, G4}) \\
+Sun et al.~\cite{sun2025towards} & 2025 & Markov-chain debate & Hallucination detection & Structured debate improves claim checking & No equal-budget single-agent control (\textbf{G1}) \\
+Gabauer~\cite{gabauer2026llm} & 2026 & Systematic review and position & LLM agent systems & Argues for hybrid architectures and better evaluation & No controlled benchmark (\textbf{G1, G3}) \\
+Tran \& Kiela~\cite{tran2026single} & 2026 & Equal thinking tokens; DPI & FRAMES, MuSiQue (4-hop) & Single matches/beats MAS under compute parity & Coupled tasks only; no scale sweep (\textbf{G3, G4}) \\
+\midrule
+\textbf{Proposed} & \textbf{2026} & \textbf{Two-phase ledger; cluster OLS; cross-fitting} & \textbf{150 tasks, $\mathcal{D} \in \{0, .5, 1\}$; 3B/7B/27B; $11{,}420$ runs} & \textbf{MAS superior only at 7B on $\mathcal{D}_{\text{High}}$, $B \ge 4\text{k}$; TOST parity at 27B} & \textbf{Gaps addressed: G1, G2, G3, G4} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Closest Budget-Aware Designs vs.\ the Proposed EqualCompute-Bench.}
+\label{tab:base_ext}
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{@{}p{1.55cm} p{2.0cm} p{2.0cm} p{2.35cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{BudgetML~\cite{gandhi2024budgetmlagent}} & \textbf{Tran \& Kiela~\cite{tran2026single}} & \textbf{Proposed} \\
+\midrule
+Model parity & Mixed (Gemini base + GPT-4 calls) & Same model within each comparison & Same model within each comparison; 3B, 7B, 27B \\
+Budget rule & Cost minimization (USD) & Matched thinking tokens & Two-phase ledger ($B_{\text{delib}}{+}256$), all tokens billed \\
+$\mathcal{D}$ range & One domain (ML engineering) & Coupled multi-hop ($\mathcal{D}{\approx}0$) & Stratified $\mathcal{D} \in \{0, 0.5, 1\}$ ($n{=}150$) \\
+Starvation & Not addressed & Not addressed & Reserved answer pool + starvation filter (\texttt{R1}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =========================================================================
+\section{Theoretical Framework and Hypotheses}\label{sec:theory}
+% =========================================================================
+
+\subsection{Information Loss, Coordination Overhead, and Capability}
+Consider a task $X$ mapped by a reasoning topology $\mathcal{A}$ to an answer $\hat{Y}$ under a total token ceiling $B$. For a sequential pipeline ($X \to W_1 \to H_1 \to W_2 \to \hat{Y}$) that passes a bounded handoff $H_1$ rather than the full internal state $W_1$, the Data Processing Inequality~\cite{cover2006elements} bounds the information that can reach the answer:
+\begin{equation}\label{eq:dpi}
+    I(X; \hat{Y}) \le I(X; H_1) \le I(X; W_1).
+\end{equation}
+Anything omitted from $H_1$ cannot be recovered downstream. MAS also spends coordination tokens $T_{\text{coord}}$ on role prompts, JSON plans, re-reading the task and peer outputs, and synthesis. We apply the same budget constraint to every topology:
+\begin{equation}\label{eq:budget}
+    T_{\text{total}} = T_{\text{input}} + T_{\text{reasoning}} + T_{\text{coord}} + T_{\text{output}} \le B,
+\end{equation}
+where $T_{\text{input}}$ charges only the \emph{first} ingestion of the task (so $T_{\text{coord}} \equiv 0$ for single agents) and every further copy read by another agent is charged to $T_{\text{coord}}$. To keep the final answer from being truncated at tight budgets, the ceiling is split into a deliberation pool and a reserved answer pool:
+\begin{equation}\label{eq:twophase}
+    B = B_{\text{delib}} + B_{\text{terminal}}, \qquad B_{\text{terminal}} = 256.
+\end{equation}
+
+We measure relative coordination overhead with the Coordination Overhead Ratio ($\text{COR}$) and handoff compression with embedding cosine drift ($\Delta S$):
+\begin{align}
+    \mathrm{COR} &= \frac{T_{\text{coord}}}{T_{\text{total}}}, \nonumber \\
+    \Delta S &= \frac{1}{|H|}\sum_{(w, h) \in H}\left(1 - \frac{E(w)\cdot E(h)}{\|E(w)\|_2 \|E(h)\|_2}\right), \label{eq:metrics}
+\end{align}
+where $w$ is the sender's work trace, $h$ is the transmitted \texttt{<handoff>} payload, and $E(\cdot)$ denotes \texttt{nomic-embed-text} embeddings. Higher $\Delta S$ indicates stronger compression of free-form reasoning into a short handoff; it is not by itself a measure of error.
+
+Task Decomposability is $\mathcal{D} = |\text{independent subtasks}| / |\text{all subtasks}| \in [0, 1]$; when $\mathcal{D} = 1$, the $K$ subtasks share no information ($I(X_i; X_j) \approx 0$ for $i \neq j$), so splitting them across workers loses nothing under~\eqref{eq:dpi}. We therefore propose a \textbf{two-boundary capability gate} indexed by base-model capability $M$: (1) at low $M$, schema errors and worker fallbacks make orchestration itself unreliable; (2) at intermediate $M$, a single context handles parallel subtasks imperfectly, so isolated workers can outperform a single agent once $B_{\text{delib}}$ covers the scaffolding cost; and (3) at high $M$, a single agent already handles all $K$ subtasks near ceiling, leaving no room for MAS to win. Fig.~\ref{fig:conceptual} shows the framework and Table~\ref{tab:constructs} defines the constructs.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.90\textwidth]{fig1_conceptual_model_user.png}
+    \caption{Conceptual framework linking Architecture ($\mathcal{A}$) and Equal Token Ceiling ($B$) to Task Accuracy ($Y$) through the Coordination Overhead Ratio ($\text{COR}$) and Semantic Compression Drift ($\Delta S$), moderated by Task Decomposability ($\mathcal{D}$) and model capability ($M$).}
+    \label{fig:conceptual}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Construct Definitions, Notation, and Operationalization.}
+\label{tab:constructs}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}p{2.25cm} p{1.65cm} p{4.0cm}@{}}
+\toprule
+\textbf{Construct / Symbol} & \textbf{Role} & \textbf{Operationalization} \\
+\midrule
+Architecture ($\mathcal{A}$, $\text{multi}$) & Independent var. & Single (\texttt{CoT, Reflect, BoN}; $\text{multi}{=}0$) vs.\ Multi (\texttt{Seq, Hier, Debate}; $\text{multi}{=}1$) \\
+Decomposability ($\mathcal{D}$, $D$) & Moderator & Independent-subtask share $D \in \{0.0, 0.5, 1.0\}$ \\
+Token ceiling ($B$, $l_b$) & Control / moderator & $B \in \{1\text{k}, 2\text{k}, 4\text{k}, 8\text{k}\}$ \texttt{o200k\_base} tokens; $l_b = \log_2(B/1000)$ \\
+Pools ($B_{\text{delib}}$, $B_{\text{terminal}}$) & Accounting & $B_{\text{delib}} = B - 256$; reserved $B_{\text{terminal}} = 256$ \\
+$\text{COR}$ ($T_{\text{coord}}/T_{\text{total}}$) & Mediator & Share of tokens spent on coordination ($0$ for single agents) \\
+Semantic drift ($\Delta S$) & Telemetry & Mean $1 - \cos(E(w), E(h))$ over \texttt{<handoff>} pairs \\
+Capability ($M$, $I_s$) & Moderator & Model $s \in \{\text{3B}, \text{7B}, \text{27B}\}$; reference 3B \\
+Accuracy ($Y$, $\Delta_{\text{cf}}$) & Dependent var. & EM / F1 ($\mathcal{D}_{\text{Low}}$), 4-dimension rubric ($\mathcal{D}_{\text{Med}}$), share of $K{=}5$ claims correct ($\mathcal{D}_{\text{High}}$); cross-fitted $\Delta_{\text{cf}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model Equations and Hypotheses}
+Over the $C = 150$ tasks, we estimate task-clustered OLS regressions (\texttt{M1}--\texttt{M4}) per model and pooled ($N{=}10{,}800$), plus a three-scale capability model (\texttt{M5}):
+\begin{align}
+    Y_{ib} &= \alpha_{\text{tier}} + \gamma_{\text{tier}} l_b + \beta_1 \text{multi}_i + \beta_2 (\text{multi}_i \times D_i) \nonumber \\
+           &\quad + \beta_3 (\text{multi}_i \times l_b) + \beta_4 (\text{multi}_i \times D_i \times l_b) \nonumber \\
+           &\quad + \delta_m + \varepsilon_{ib}, \label{eq:m1} \\
+    Y_{ib}^{\text{MAS}} &= \alpha_{\text{tier}} + \theta_1 \mathrm{COR}_{ib} + \theta_2 (\mathrm{COR}_{ib} \times D_i) \nonumber \\
+           &\quad + \eta l_b + \delta_m + u_{ib}, \label{eq:m4}
+\end{align}
+where $i$ indexes runs, $b$ budgets, and $\delta_m$ is a model fixed effect in pooled fits. \texttt{M1} is~\eqref{eq:m1}; \texttt{M3} is~\eqref{eq:m4} with $\theta_2{=}0$; \texttt{M4} is~\eqref{eq:m4}; \texttt{M2} replaces $\text{multi}$ with topology-specific $D$-slopes relative to \texttt{single\_cot}; and \texttt{M5} interacts \emph{every} term of~\eqref{eq:m1} with scale indicators $I_{\text{7B}}, I_{\text{27B}}$ (reference $3\text{B}$). We test five hypotheses:
+\begin{itemize}
+    \item \textbf{H1 (Sequential single-agent dominance):} On $\mathcal{D}_{\text{Low}}$, single agents outperform every MAS topology at every budget (95\% cross-fitted CI $< 0$), with mean $\text{COR} > 0.35$.
+    \item \textbf{H2a / H2b (Parity or inversion):} On $\mathcal{D}_{\text{Med}}$ (\textbf{H2a}) and $\mathcal{D}_{\text{High}}$ (\textbf{H2b}), the best MAS is TOST-equivalent ($\pm 0.05$) or superior ($\text{CI}_{\text{lo}} > 0$) to the best single agent once the budget covers the scaffolding cost.
+    \item \textbf{H3 (Decomposability moderation):} In \texttt{M1}, $\beta_2 > 0$ ($p < 0.05$): the MAS gap becomes more favorable as $\mathcal{D}$ rises.
+    \item \textbf{H4 (Coordination penalty):} Excluding budget-starved runs, coordination overhead is negatively associated with accuracy ($\theta_1 < 0$ or $\rho < 0$), and the penalty is smaller at high $\mathcal{D}$ ($\theta_2 > 0$).
+    \item \textbf{H5 (Two-boundary capability gate):} In \texttt{M5}, $\text{multi}\times D\times I_{\text{7B}} > 0$ ($p < 0.05$) while $\text{multi}\times D\times I_{\text{27B}}$ is not significantly positive.
+\end{itemize}
+
+% =========================================================================
+\section{Experimental Design and Harness}\label{sec:method}
+% =========================================================================
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{fig2_methodology_flowchart_user.png}
+    \caption{Research-design workflow of \texttt{EqualCompute-Bench}: frozen benchmark, common random numbers (CRN), two-phase token billing, isolated grading, and cross-fitted, task-clustered inference across the 3B, 7B, and 27B models.}
+    \label{fig:flow}
+\end{figure*}
+
+
+\subsection{Frozen Benchmark Construction}
+Using \texttt{eqbench build} (seed $0$), we built and froze a $150$-task corpus (\texttt{eqbench\_v1.jsonl}, SHA-256 prefix \texttt{ed6ae86cdf96b29a}) with deterministic grading and no LLM-as-judge labels (Table~\ref{tab:bench}). All token counts use \texttt{o200k\_base}:
+\begin{itemize}
+    \item \textbf{$\mathcal{D}_{\text{Low}}$ ($D{=}0.0$, $n{=}50$):} $25$ GSM8K arithmetic problems~\cite{cobbe2021gsm8k} (exact numerical match) and $25$ HotpotQA multi-hop questions~\cite{yang2018hotpotqa} with gold paragraphs (token F1).
+    \item \textbf{$\mathcal{D}_{\text{Med}}$ ($D{=}0.5$, $n{=}50$):} HumanEval~\cite{chen2021humaneval} code-review items with $4$ \texttt{PASS}/\texttt{FAIL} dimensions that share one code artifact: functional correctness (run in an isolated \texttt{python -I} subprocess) and deterministic AST/lexical checks for security, efficiency, and documentation.
+    \item \textbf{$\mathcal{D}_{\text{High}}$ ($D{=}1.0$, $n{=}50$):} $K{=}5$ independent FEVER claims~\cite{thorne2018fever} per task ($250$ claims labeled \textit{SUPPORTS}, \textit{REFUTES}, or \textit{NOT ENOUGH INFO}) with disjoint evidence passages.
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Frozen Benchmark Profile (eqbench\_v1.jsonl; Prompt Tokens, o200k\_base).}
+\label{tab:bench}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c l r r r@{}}
+\toprule
+\textbf{Tier} & $\mathcal{D}$ & \textbf{Tasks} & \textbf{Composition \& Metric} & \textbf{Min} & \textbf{Med} & \textbf{Max} \\
+\midrule
+$\mathcal{D}_{\text{Low}}$ & 0.0 & 50 & 25 GSM8K (EM) + 25 HotpotQA (F1) & 49 & 131 & 514 \\
+$\mathcal{D}_{\text{Med}}$ & 0.5 & 50 & 50 code rubrics (4 dimensions) & 222 & 363 & 818 \\
+$\mathcal{D}_{\text{High}}$ & 1.0 & 50 & 50 $\times$ $K{=}5$ FEVER (250 claims) & 260 & 362 & 527 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Topologies and Two-Phase Ledger}
+Fig.~\ref{fig:flow} shows the execution workflow. Before every LLM call, \texttt{Ledger.reserve()} locks budget from $B_{\text{delib}} = B - 256$; after generation, returned tokens are metered with \texttt{o200k\_base}, any overshoot is hard-truncated, and spend is committed atomically, so $T_{\text{total}} \le B$ holds across threads. Text inside \texttt{<work>...</work>} is billed to $T_{\text{reasoning}}$ and text inside \texttt{<handoff>...</handoff>} (or the trailing $150$ tokens if untagged) to $T_{\text{coord}}$. Six topologies run under common random numbers (CRN) per \texttt{(task, trial)}:
+\begin{enumerate}
+    \item \textbf{\texttt{single\_cot}:} one pass using the full $B_{\text{delib}}$ (temperature $\tau{=}0.2$).
+    \item \textbf{\texttt{single\_reflect}:} up to $3$ sequential self-critiques continuing the same conversation ($\tau{=}0.2$, $T_{\text{coord}}{=}0$).
+    \item \textbf{\texttt{single\_bon}:} Self-Consistency~\cite{wang2023self} with $N{=}\max(1, \min(16, \lfloor (B_{\text{delib}}{-}T_{\text{sys}}{-}T_{\text{task}})/350 \rfloor))$ samples at $\tau{=}0.7$, one prompt ingestion, and plurality vote.
+    \item \textbf{\texttt{mas\_seq}:} \texttt{Decomposer} $\to$ \texttt{Worker} $\to$ \texttt{Verifier} pipeline passing only the \texttt{<handoff>} downstream.
+    \item \textbf{\texttt{mas\_hier}:} a JSON \texttt{Coordinator} assigns up to $5$ parallel \texttt{Worker} threads, followed by \texttt{Aggregator} synthesis (with a zero-token programmatic \texttt{PART k} fallback reducer).
+    \item \textbf{\texttt{mas\_debate}:} $3$ persona agents over $2$ synchronous rounds exchanging peer handoffs, followed by plurality voting.
+\end{enumerate}
+
+\subsection{Models, Harness Remediation, and Inference Protocol}
+
+\begin{table}[!t]
+\centering
+\caption{Execution and Statistical Analysis Configuration.}
+\label{tab:config}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{2.5cm} p{5.4cm}@{}}
+\toprule
+\textbf{Parameter} & \textbf{Setting / Threshold} \\
+\midrule
+Models & \texttt{llama3.2:latest} (3B), \texttt{qwen2.5-coder:7b} (7B), \texttt{Qwen3.8-27B-AWQ-INT4} (27B) \\
+Main grid & $150 \times 6 \times 4 = 3{,}600$ runs per model; $10{,}800$ Trial-0 runs ($n{=}50$ per cell) \\
+Repeat trial & $620$ Trial-1 runs on 3B ($26$ tasks); $11{,}420$ runs in total; $0$ unresolved errors \\
+Tokenizer, bootstrap & \texttt{o200k\_base} (\texttt{tiktoken} 0.14.0); $2{,}000$ task-clustered resamples, seed $0$ \\
+Equivalence, FWER & TOST ($\pm 0.05$, $p_{\text{TOST}} < 0.05$); Holm correction over the $12$ tier $\times$ budget contrasts of each model \\
+Regression & OLS, cluster-robust SEs over $150$ \texttt{task\_id} clusters (\texttt{statsmodels} 0.15.0) \\
+Significance & $\alpha = 0.05$, two-sided unless stated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+We evaluate three open-weight models; every run reported $0$ hidden reasoning tokens, so all generated text was metered (embeddings via \texttt{nomic-embed-text}):
+\begin{itemize}
+    \item \textbf{3B and 7B (local):} \texttt{llama3.2:latest} (Llama~3.2 3B) and \texttt{qwen2.5-coder:7b-instruct-q4\_K\_M}, both 4-bit GGUF builds served by Ollama on an NVIDIA GeForce RTX~5060 Laptop GPU ($8$~GB VRAM; one task at a time, with topology-internal worker threads).
+    \item \textbf{27B (cloud):} the served checkpoint \texttt{Qwen3.8-27B-AWQ-INT4} (AWQ 4-bit) on \texttt{vLLM} ($\text{max\_model\_len}{=}12{,}288$) on a RunPod NVIDIA A40 ($48$~GB; $8$ concurrent tasks).
+\end{itemize}
+
+Three harness fixes kept the prompts and configuration hash (\texttt{cfg\_hash} \texttt{f0049d96ad76}, \texttt{prompts\_hash} \texttt{b38020ca0282}) unchanged. (i) On the 3B model, $6$ \texttt{mas\_hier} JSON calls failed with Ollama's ``token repeat limit'' error; the retry now drops \texttt{response\_format} and bumps the seed, and all $6$ runs completed. (ii) On the 27B model, \texttt{single\_bon} at $B{=}8000$ draws $N{=}16$ samples, and the original code gave each sample only $256 /\!/ 16 = 16$ answer tokens, truncating the model's verbose final answers (parse rates $0.14$ on $\mathcal{D}_{\text{Med}}$ and $0.38$ on $\mathcal{D}_{\text{High}}$). The fixed code first collects answers that already parse and splits the remaining pool as $\min(\text{rem}, \max(40, 256 /\!/ |\text{need}|))$; re-running the $74$ affected runs raised parse rates to $0.98$ and $1.00$ (accuracy $0.895$ and $0.904$). The 3B and 7B runs, executed earlier with the original code, already had parse rate $1.00$ for \texttt{single\_bon} at every budget. (iii) Raising the client timeout to $360$~s with capped seed-bumped retries completed the two 27B runs that had timed out (\texttt{low-gsm-611} \texttt{mas\_seq@8k} and \texttt{med-HumanEval\_144} \texttt{single\_reflect@8k}). Replaced attempts are superseded by their re-runs, so each (task, topology, budget, trial) cell contributes exactly one row.
+
+Table~\ref{tab:config} summarizes the statistical setup: $50$ random $50/50$ cross-fitting splits to select the best single and best MAS topology on one half and evaluate on the other ($\Delta_{\text{cf}}$), $2{,}000$ task-clustered bootstrap resamples, sign-flip permutation tests with Holm correction~\cite{holm1979simple} across the $12$ tier $\times$ budget contrasts of each model, TOST equivalence at $\pm 0.05$, and OLS with standard errors clustered on the $150$ tasks.
+
+% =========================================================================
+\section{Empirical Results and Analysis}\label{sec:results}
+% =========================================================================
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.90\textwidth]{fig3_pareto_frontiers.pdf}
+    \caption{Accuracy by token budget (mean $\pm 95\%$ task-clustered bootstrap CI, $n{=}50$ per cell) for \texttt{Llama3.2-3B} (top), \texttt{Qwen2.5-Coder-7B} (middle), and \texttt{Qwen3.8-27B-AWQ} (bottom). Only the 7B model shows MAS superiority on $\mathcal{D}_{\text{High}}$ at $B \ge 4\text{k}$; 27B single agents are near $90\%$.}
+    \label{fig:pareto}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Accuracy and Mean $\text{COR}$ (in Parentheses) for Every Model, Tier, Topology, and Budget ($n{=}50$ Tasks per Cell; Bold = Best per Model/Tier/Budget).}
+\label{tab:main}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}ll rrrr | rrrr | rrrr@{}}
+\toprule
+& & \multicolumn{4}{c|}{\textbf{Llama3.2-3B ($N{=}3{,}600$)}} & \multicolumn{4}{c|}{\textbf{Qwen2.5-Coder-7B ($N{=}3{,}600$)}} & \multicolumn{4}{c}{\textbf{Qwen3.8-27B-AWQ ($N{=}3{,}600$)}} \\
+\textbf{Tier} & \textbf{Topology} & \textbf{1k} & \textbf{2k} & \textbf{4k} & \textbf{8k} & \textbf{1k} & \textbf{2k} & \textbf{4k} & \textbf{8k} & \textbf{1k} & \textbf{2k} & \textbf{4k} & \textbf{8k} \\
+\midrule
+Low & \texttt{single\_cot} & \textbf{.685}(.00) & .686(.00) & .686(.00) & .686(.00) & .722(.00) & .724(.00) & .724(.00) & .724(.00) & .780(.00) & \textbf{.812}(.00) & \textbf{.852}(.00) & .852(.00) \\
+($D{=}0$) & \texttt{single\_reflect} & .587(.00) & .587(.00) & .607(.00) & .607(.00) & .710(.00) & .705(.00) & .705(.00) & .705(.00) & .756(.00) & .785(.00) & .812(.00) & \textbf{.855}(.00) \\
+& \texttt{single\_bon} & .650(.00) & \textbf{.706}(.00) & \textbf{.725}(.00) & \textbf{.701}(.00) & \textbf{.741}(.00) & .723(.00) & .743(.00) & \textbf{.761}(.00) & \textbf{.781}(.00) & .788(.00) & .808(.00) & .823(.00) \\
+& \texttt{mas\_seq} & .371(.73) & .572(.62) & .570(.59) & .570(.60) & .181(.71) & \textbf{.725}(.62) & \textbf{.751}(.62) & .751(.62) & .431(.74) & .796(.59) & .812(.57) & .812(.57) \\
+& \texttt{mas\_hier} & .241(.67) & .472(.63) & .579(.55) & .684(.51) & .114(.72) & .610(.68) & .679(.63) & .695(.62) & .294(.68) & .579(.71) & .798(.61) & .833(.57) \\
+& \texttt{mas\_debate} & .334(.95) & .238(.80) & .589(.54) & .524(.50) & .377(.95) & .259(.85) & .690(.72) & .730(.70) & .601(.96) & .410(.85) & .799(.56) & .839(.48) \\
+\midrule
+Med & \texttt{single\_cot} & \textbf{.735}(.00) & \textbf{.735}(.00) & .725(.00) & .725(.00) & .775(.00) & .845(.00) & .845(.00) & .845(.00) & \textbf{.830}(.00) & .785(.00) & .910(.00) & .910(.00) \\
+($D{=}0.5$) & \texttt{single\_reflect} & .730(.00) & .580(.00) & .570(.00) & .570(.00) & .790(.00) & .800(.00) & .795(.00) & .795(.00) & .815(.00) & .830(.00) & .885(.00) & .915(.00) \\
+& \texttt{single\_bon} & .685(.00) & .720(.00) & \textbf{.735}(.00) & \textbf{.730}(.00) & \textbf{.795}(.00) & \textbf{.850}(.00) & \textbf{.875}(.00) & \textbf{.880}(.00) & .750(.00) & \textbf{.890}(.00) & \textbf{.930}(.00) & .895(.00) \\
+& \texttt{mas\_seq} & .580(.54) & .570(.66) & .575(.61) & .575(.61) & .770(.54) & .745(.69) & .725(.68) & .740(.68) & .670(.51) & .760(.68) & .835(.46) & .905(.43) \\
+& \texttt{mas\_hier} & .025(.28) & .535(.66) & .575(.66) & .610(.63) & .000(.27) & .490(.73) & .740(.74) & .770(.73) & .000(.27) & .845(.68) & .690(.66) & .890(.45) \\
+& \texttt{mas\_debate} & .520(.94) & .560(.82) & .580(.64) & .600(.56) & .775(.94) & .725(.80) & .750(.67) & .790(.66) & .660(.88) & .730(.79) & .860(.71) & \textbf{.925}(.44) \\
+\midrule
+High & \texttt{single\_cot} & .540(.00) & .652(.00) & .652(.00) & .652(.00) & .692(.00) & .676(.00) & .676(.00) & .676(.00) & \textbf{.904}(.00) & .892(.00) & \textbf{.900}(.00) & .900(.00) \\
+($D{=}1$) & \texttt{single\_reflect} & \textbf{.544}(.00) & \textbf{.748}(.00) & \textbf{.720}(.00) & \textbf{.720}(.00) & .660(.00) & .684(.00) & .684(.00) & .684(.00) & .872(.00) & .892(.00) & \textbf{.900}(.00) & \textbf{.912}(.00) \\
+& \texttt{single\_bon} & .476(.00) & .560(.00) & .564(.00) & .644(.00) & \textbf{.716}(.00) & \textbf{.740}(.00) & .708(.00) & .704(.00) & .900(.00) & \textbf{.904}(.00) & .892(.00) & .904(.00) \\
+& \texttt{mas\_seq} & .392(.53) & .340(.73) & .600(.57) & .580(.57) & .584(.53) & .600(.71) & .712(.61) & .716(.61) & .832(.52) & .736(.72) & .896(.45) & .900(.44) \\
+& \texttt{mas\_hier} & .000(.26) & .380(.69) & .644(.55) & .668(.54) & .000(.26) & .544(.74) & \textbf{.768}(.66) & \textbf{.776}(.66) & .000(.26) & .884(.72) & .880(.55) & .892(.53) \\
+& \texttt{mas\_debate} & .380(.93) & .288(.80) & .456(.75) & .584(.54) & .680(.93) & .528(.78) & .688(.74) & .740(.60) & .632(.87) & .864(.78) & .884(.75) & .900(.45) \\
+\bottomrule
+\multicolumn{14}{@{}l}{\textit{Note:} \texttt{mas\_hier} is budget-starved in $96\%$--$100\%$ of $B{=}1\text{k}$ runs on Med/High and $10\%$--$34\%$ on Low.}
+\end{tabular}
+\end{table*}
+
+
+\subsection{Audit Compliance and Starvation Diagnostics}
+
+Fig.~\ref{fig:pareto} and Table~\ref{tab:main} give the full accuracy grid that the following subsections analyze; we first confirm that the ledger held. Automated audits of all $10{,}800$ Trial-0 runs ($3{,}600$ per model) and the $620$ Trial-1 runs found $0$ unresolved errors, $T_{\text{coord}} \equiv 0$ for every single-agent run, and $T_{\text{total}} \le B$ in every run (maximum utilization $0.983$ on 3B, $0.957$ on 7B, $0.998$ on 27B). Budget starvation ($\text{starved} > 0$, i.e., some agent received no usable budget; $327$ runs) occurred only in \texttt{mas\_hier} at $B{=}1000$: in $96\%$--$100\%$ of $\mathcal{D}_{\text{Med}}$ and $\mathcal{D}_{\text{High}}$ runs on every model (accuracy $0.000$--$0.025$), and in part of $\mathcal{D}_{\text{Low}}$ ($14\%$ on 3B, $10\%$ on 7B, $34\%$ on 27B; parse rates $0.86$, $0.90$, $0.66$). Without starvation, the 27B model's verbose outputs still lowered parse rates in tight cells, as low as $0.70$ for \texttt{mas\_debate@1k} on $\mathcal{D}_{\text{High}}$ and $0.82$--$0.96$ for single agents on $\mathcal{D}_{\text{Med}}$ at $1\text{k}$--$2\text{k}$.
+
+\subsection{Accuracy Across Scales and Decomposability Tiers}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig4_inversion_crossover.pdf}
+    \caption{Cross-fitted contrast ($\Delta_{\text{cf}} = \text{best MAS} - \text{best single}$, 95\% CI) across $\mathcal{D}$ and $B$ for all three models. Filled markers are significant after Holm correction ($p_{\text{H}} < 0.05$) and hollow markers are not; the shaded band marks the $\pm 5$ pp TOST margin, and $=$ denotes $p_{\text{TOST}} < 0.05$. Only \texttt{Qwen2.5-Coder-7B} shows a significant positive contrast ($\mathcal{D}{=}1$, $B \ge 4\text{k}$); \texttt{Qwen3.8-27B} shows equivalence near the ceiling.}
+    \label{fig:crossfit}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Cross-Fitted Best MAS Minus Best Single ($\Delta_{\text{cf}}$), Holm-Adjusted $p_{\text{H}}$, and TOST ($\pm 5$ pp) Equivalence.}
+\label{tab:crossfit}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}ll rrr | rrr | rrr@{}}
+\toprule
+& & \multicolumn{3}{c|}{\textbf{Llama3.2-3B}} & \multicolumn{3}{c|}{\textbf{Qwen2.5-Coder-7B}} & \multicolumn{3}{c}{\textbf{Qwen3.8-27B-AWQ}} \\
+\textbf{Tier} & $B$ & $\Delta_{\text{cf}}$ & \textbf{95\% CI} & $p_{\text{H}}$ & $\Delta_{\text{cf}}$ & \textbf{95\% CI} & $p_{\text{H}}$ & $\Delta_{\text{cf}}$ & \textbf{95\% CI} & $p_{\text{H}}$ \\
+\midrule
+Low & 1k & $-.295$ & $[-.430,-.162]$ & .0006 & $-.330$ & $[-.496,-.168]$ & .0020 & $-.157$ & $[-.266,-.062]$ & .0336 \\
+($D{=}0$) & 2k & $-.134$ & $[-.234,-.040]$ & .0358 & $+.010$ & $[-.048,+.077]$ & 1.000 & $+.009$ & $[-.036,+.061]$ & 1.000 \\
+& 4k & $-.163$ & $[-.253,-.076]$ & .0039 & $+.003$ & $[-.046,+.058]$ & 1.000\textbf{=} & $-.053$ & $[-.109,-.007]$ & .3736 \\
+& 8k & $+.008$ & $[-.087,+.099]$ & .8677 & $-.010$ & $[-.081,+.058]$ & 1.000 & $-.016$ & $[-.064,+.025]$ & 1.000 \\
+\midrule
+Med & 1k & $-.143$ & $[-.228,-.062]$ & .0039 & $-.020$ & $[-.075,+.033]$ & 1.000 & $-.162$ & $[-.290,-.043]$ & .1290 \\
+($D{=}0.5$) & 2k & $-.178$ & $[-.245,-.108]$ & .0006 & $-.099$ & $[-.160,-.038]$ & .0212 & $-.038$ & $[-.110,+.041]$ & 1.000 \\
+& 4k & $-.170$ & $[-.236,-.107]$ & .0006 & $-.139$ & $[-.182,-.095]$ & .0006 & $-.089$ & $[-.153,-.034]$ & .0336 \\
+& 8k & $-.138$ & $[-.199,-.078]$ & .0006 & $-.106$ & $[-.148,-.064]$ & .0006 & $+.018$ & $[-.002,+.040]$ & .6909\textbf{=} \\
+\midrule
+High & 1k & $-.155$ & $[-.222,-.090]$ & .0006 & $-.021$ & $[-.093,+.053]$ & 1.000 & $-.068$ & $[-.130,-.015]$ & .2065 \\
+($D{=}1$) & 2k & $-.379$ & $[-.453,-.302]$ & .0006 & $-.152$ & $[-.225,-.083]$ & .0031 & $-.017$ & $[-.046,+.011]$ & 1.000\textbf{=} \\
+& 4k & $-.084$ & $[-.161,-.007]$ & .1362 & $\mathbf{+.068}$ & $[+.019,+.115]$ & \textbf{.0426} & $-.007$ & $[-.021,+.006]$ & 1.000\textbf{=} \\
+& 8k & $-.054$ & $[-.137,+.026]$ & .3858 & $\mathbf{+.075}$ & $[+.026,+.124]$ & \textbf{.0238} & $-.014$ & $[-.032,+.004]$ & .9249\textbf{=} \\
+\bottomrule
+\multicolumn{11}{@{}l}{\textit{Note:} \textbf{=} marks TOST equivalence within $\pm 5$ pp ($p_{\text{TOST}} < 0.05$); bold $\Delta_{\text{cf}}$ marks significant MAS superiority.}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.93\textwidth]{fig5_heatmap_deltas.pdf}
+    \caption{Cross-fitted differences ($\Delta \times 100$, percentage points) of each MAS topology vs.\ the best single agent for all models, tiers, and budgets. Solid outlines mark Holm-corrected $p{<}.05$; dashed outlines mark statistical equivalence (TOST $\pm 5$~pp, $p{<}.05$).}
+    \label{fig:heatmap}
+\end{figure*}
+
+Fig.~\ref{fig:pareto} plots accuracy by budget, model, and tier, and Table~\ref{tab:main} lists all $216$ cell accuracies and mean $\text{COR}$ values:
+\begin{itemize}
+    \item \textbf{Coupled and shared-artifact tiers ($\mathcal{D}_{\text{Low}}, \mathcal{D}_{\text{Med}}$):} Single agents lead almost everywhere. On 3B the best cell is always a single agent; on 7B, \texttt{Best-of-N} leads $\mathcal{D}_{\text{Med}}$ at every budget ($0.795$--$0.880$; $+9.0$ pp over \texttt{mas\_debate} at $8\text{k}$), and the only MAS wins are \texttt{mas\_seq} on $\mathcal{D}_{\text{Low}}$ at $2\text{k}$ and $4\text{k}$, by at most $0.8$ pp. On 27B, \texttt{Single-CoT} ($0.852$ at $4\text{k}$) and \texttt{Reflect} ($0.855$ at $8\text{k}$) lead $\mathcal{D}_{\text{Low}}$, \texttt{Best-of-N} leads $\mathcal{D}_{\text{Med}}$ at $2\text{k}$--$4\text{k}$ ($0.890$--$0.930$), and \texttt{mas\_debate} leads $\mathcal{D}_{\text{Med}}$ at $8\text{k}$ ($0.925$).
+    \item \textbf{Fully decomposable tier ($\mathcal{D}_{\text{High}}$):} The 3B model does not cross over (\texttt{Single-Reflect} $0.720$--$0.748$ at $2\text{k}$--$8\text{k}$ vs.\ \texttt{mas\_hier} $0.644$--$0.668$ at $4\text{k}$--$8\text{k}$). On 7B, \texttt{mas\_hier} overtakes every single agent once $B \ge 4\text{k}$ ($0.768$ at $4\text{k}$, $+6.0$ pp over \texttt{Best-of-N}; $0.776$ at $8\text{k}$, $+7.2$ pp). On 27B, single agents are already near ceiling (\texttt{Single-CoT} $0.904$ at $1\text{k}$; \texttt{Reflect} $0.912$ at $8\text{k}$), and \texttt{mas\_hier} ($0.880$--$0.892$) and \texttt{mas\_debate} ($0.864$--$0.900$) at $2\text{k}$--$8\text{k}$ come close without exceeding them.
+\end{itemize}
+
+\subsection{Cross-Fitted Contrasts and the Decomposability Crossover}
+
+Figs.~\ref{fig:crossfit} and~\ref{fig:heatmap} and Table~\ref{tab:crossfit} report the cross-fitted contrast $\Delta_{\text{cf}} = Y_{\text{best MAS}} - Y_{\text{best single}}$, in which the best topology of each kind is chosen on one half of the tasks and scored on the other, averaged over $50$ splits:
+\begin{itemize}
+    \item \textbf{Llama-3B:} $\Delta_{\text{cf}}$ is significantly negative on $\mathcal{D}_{\text{Med}}$ at every budget ($-0.138$ to $-0.178$, $p_{\text{H}} \le 0.0039$) and on $\mathcal{D}_{\text{High}}$ at $1\text{k}$ and $2\text{k}$; at $\mathcal{D}_{\text{High}}$ $4\text{k}$--$8\text{k}$ it remains negative ($-0.084$, $-0.054$) but is not significant after correction. The only non-negative point estimate is $\mathcal{D}_{\text{Low}}$ at $8\text{k}$ ($+0.008$), which is neither significant nor equivalent.
+    \item \textbf{Qwen-7B:} On $\mathcal{D}_{\text{High}}$, $\Delta_{\text{cf}}$ rises from $-0.152$ at $2\text{k}$ to $+0.068$ at $4\text{k}$ ($95\%$ CI $[+0.019, +0.115]$, $p_{\text{H}}{=}0.0426$) and $+0.075$ at $8\text{k}$ ($[+0.026, +0.124]$, $p_{\text{H}}{=}0.0238$). Log-linear interpolation between $2\text{k}$ and $4\text{k}$ puts the zero crossing at $B \approx 3{,}227$ tokens. The 7B model is also TOST-equivalent on $\mathcal{D}_{\text{Low}}$ at $4\text{k}$ ($+0.003$, $p_{\text{TOST}} = 0.046$).
+    \item \textbf{Qwen-27B:} Once $B \ge 2\text{k}$ removes starvation on $\mathcal{D}_{\text{High}}$, $\Delta_{\text{cf}}$ stays close to zero ($-0.017$, $-0.007$, $-0.014$ at $2\text{k}$, $4\text{k}$, $8\text{k}$) and passes TOST equivalence at all three budgets ($p_{\text{TOST}} = 0.0139$, $1.1{\times}10^{-7}$, $1.6{\times}10^{-4}$). $\mathcal{D}_{\text{Med}}$ at $8\text{k}$ is also equivalent ($\Delta_{\text{cf}} = +0.018$, $p_{\text{TOST}} = 0.0024$).
+\end{itemize}
+
+\subsection{Task-Clustered Regressions and Hypothesis Tests}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.90\textwidth]{fig6_cor_decomposition.pdf}
+    \caption{(a) Token-budget composition at $B{=}4000$ on $\mathcal{D}_{\text{High}}$ for 7B and 27B: \texttt{Best-of-N} spends slack on additional reasoning samples, whereas \texttt{Debate} spends most of its tokens on coordination. (b) Non-starved MAS cells (excluding \texttt{mas\_hier@1k}) for all three models: cell accuracy falls as $\text{COR}$ rises ($\rho = -0.690, -0.352, -0.682$ for 3B, 7B, 27B).}
+    \label{fig:cor}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Task-Clustered OLS Estimates ($C{=}150$ Clusters).}
+\label{tab:reg}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}ll r r r@{}}
+\toprule
+\textbf{Scope ($N$)} & \textbf{Term} & \textbf{Coef.} & \textbf{95\% CI} & $p$ \\
+\midrule
+3B ($3{,}600$) & \texttt{M1}: $\text{multi}$ & $-.306$ & $[-.379,-.232]$ & $<.001$ \\
+ & \texttt{M1}: $\text{multi}{\times}\mathcal{D}$ & $+.009$ & $[-.088,+.106]$ & .857 \\
+ & \texttt{M3}: $\text{COR}$ (MAS) & $+.159$ & $[+.034,+.284]$ & .012 \\
+\midrule
+7B ($3{,}600$) & \texttt{M1}: $\text{multi}$ & $-.398$ & $[-.487,-.309]$ & $<.001$ \\
+ & \texttt{M1}: $\text{multi}{\times}\mathcal{D}$ & $\mathbf{+.173}$ & $[+.052,+.295]$ & \textbf{.005} \\
+ & \texttt{M3}: $\text{COR}$ (MAS) & $+.425$ & $[+.277,+.574]$ & $<.001$ \\
+\midrule
+27B ($3{,}600$) & \texttt{M1}: $\text{multi}$ & $-.301$ & $[-.379,-.224]$ & $<.001$ \\
+ & \texttt{M1}: $\text{multi}{\times}\mathcal{D}$ & $+.001$ & $[-.093,+.095]$ & .986 \\
+ & \texttt{M3}: $\text{COR}$ (MAS) & $+.679$ & $[+.569,+.790]$ & $<.001$ \\
+\midrule
+Pooled ($10{,}800$) & \texttt{M1}: $\text{multi}{\times}\mathcal{D}$ & $+.061$ & $[-.021,+.143]$ & .146 \\
+ & \texttt{M4}: $\text{COR}{\times}\mathcal{D}$ & $+.701$ & $[+.455,+.947]$ & $<.001$ \\
+ & \texttt{M5}: $\text{multi}{\times}\mathcal{D}{\times}I_{\text{7B}}$ & $\mathbf{+.164}$ & $[+.056,+.272]$ & \textbf{.003} \\
+ & \texttt{M5}: $\text{multi}{\times}\mathcal{D}{\times}I_{\text{27B}}$ & $-.008$ & $[-.111,+.095]$ & .878 \\
+\bottomrule
+\multicolumn{5}{@{}l}{\textit{Note:} \texttt{M3}/\texttt{M4} use MAS runs only ($1{,}800$ per model; $5{,}400$ pooled).}
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Hypothesis Test Summary.}
+\label{tab:hyp}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l p{1.3cm} p{1.3cm} p{1.4cm} p{2.05cm}@{}}
+\toprule
+\textbf{Hyp.} & \textbf{3B} & \textbf{7B} & \textbf{27B} & \textbf{Evidence} \\
+\midrule
+H1 & Partial (2/4) & Partial (1/4) & Partial (1/4) & Cross-fit CIs; $\text{COR}_{\text{Low}} \ge 0.64$ \\
+H2a & Not supp. & Not supp. & Partial (equiv.\ 8k) & Table~\ref{tab:crossfit} \\
+H2b & Not supp. & Partial (sup.\ 4k, 8k) & Partial (equiv.\ 2k--8k) & Table~\ref{tab:crossfit} \\
+H3 & Not supp. & Supported & Not supp.\ (full grid) & \texttt{M1}; pooled \texttt{R1} supp. \\
+H4 & Partial & Partial & Partial & $\rho < 0$ all; row-level mixed \\
+H5 & \multicolumn{3}{p{4.3cm}}{Partial: holds in full grid and under \texttt{R1}; reverses when $B{=}1\text{k}$ is dropped} & \texttt{M5}; Table~\ref{tab:robust} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Table~\ref{tab:reg} reports the main task-clustered OLS estimates, and Table~\ref{tab:hyp} summarizes the verdict for each hypothesis:
+\begin{itemize}
+    \item \textbf{H1} is \textbf{partially supported} at all three scales. Mean $\text{COR}$ of MAS on $\mathcal{D}_{\text{Low}}$ is $0.641$--$0.705$ ($> 0.35$), but every MAS topology has a 95\% CI below zero at only $2/4$ budgets on 3B and $1/4$ on 7B and 27B, mainly because \texttt{mas\_seq} reaches parity on arithmetic from $2\text{k}$.
+    \item \textbf{H2a ($\mathcal{D}_{\text{Med}}$)} is \textbf{not supported} on 3B and 7B, and \textbf{partially supported} on 27B (equivalence at $8\text{k}$ only).
+    \item \textbf{H2b ($\mathcal{D}_{\text{High}}$)} is \textbf{not supported} on 3B, \textbf{partially supported} on 7B (superiority at $4\text{k}$ and $8\text{k}$), and \textbf{partially supported} on 27B (equivalence at $2\text{k}$--$8\text{k}$).
+    \item \textbf{H3 ($\text{multi}\times\mathcal{D}$)} is \textbf{supported} on 7B ($\beta_2 = +0.1732$, $p = 0.0053$) but not in the full grids for 3B ($+0.0089$, $p = 0.857$) or 27B ($+0.0009$, $p = 0.986$). Pooled over the $10{,}473$ non-starved runs it is positive ($+0.1756$, $p = 4.8{\times}10^{-5}$; Section~\ref{sec:robust}).
+    \item \textbf{H4 (coordination penalty)} is \textbf{partially supported}. In the full grid, the row-level \texttt{M3} slope on $\text{COR}$ is positive on every model, because starved \texttt{mas\_hier@1k} runs combine low $\text{COR}$ ($\approx 0.27$) with near-zero accuracy. Over non-starved MAS cells, Spearman $\rho(\text{COR}, \text{acc})$ is negative at every scale (Fig.~\ref{fig:cor}(b): $-0.690$ on 3B, $p < 10^{-4}$; $-0.352$ on 7B, $p = 0.044$; $-0.682$ on 27B, $p < 10^{-4}$; $33$ cells each) and strongest on $\mathcal{D}_{\text{Low}}$ ($-0.770$ to $-0.852$). At the row level, however, the non-starved \texttt{M3} slope is significantly negative only on 3B (Table~\ref{tab:robust}). Pooled \texttt{M4} gives $\theta_2 = +0.701$ ($p < 10^{-4}$) with $\theta_1 = +0.036$ ($p = 0.73$): the association between overhead and accuracy is more favorable on decomposable tasks.
+    \item \textbf{H5 (capability gate)} is \textbf{supported in the full grid}: in \texttt{M5}, $\text{multi}\times D \times I_{\text{7B}} = +0.1643$ ($[+0.056, +0.272]$, $p = 0.0029$) and $\text{multi}\times D \times I_{\text{27B}} = -0.0081$ ($[-0.111, +0.095]$, $p = 0.878$). Section~\ref{sec:robust} shows that this result survives the starvation filter but not removal of all $1\text{k}$ runs, so we treat the slope evidence as supporting and rest the two-boundary claim on the level contrasts in Table~\ref{tab:crossfit}.
+\end{itemize}
+
+% =========================================================================
+\section{Robustness and Sensitivity Checks}\label{sec:robust}
+% =========================================================================
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{fig7_robustness.pdf}
+    \caption{Robustness checks. (a) Coefficient estimates with 95\% task-clustered CIs across specifications: pooled $\text{multi}\times\mathcal{D}$ under the full grid, the starvation filter, and task fixed effects; the \texttt{M5} capability increments; and the 3B \texttt{M3} $\text{COR}$ slope before and after the filter. (b) $\mathcal{D}_{\text{Low}}$ split into GSM8K and HotpotQA for 7B and 27B.}
+    \label{fig:robust}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Robustness Summary: Starvation Filter (\texttt{R1}), \texttt{M5} Sensitivity (\texttt{R2}), and Task Fixed Effects (\texttt{R3}).}
+\label{tab:robust}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}ll r r r r@{}}
+\toprule
+\textbf{Check} & \textbf{Term (subset)} & \textbf{Coef.} & \textbf{95\% CI} & $p$ & $N$ \\
+\midrule
+\texttt{R1} full & $\text{multi}{\times}\mathcal{D}$ (pooled) & $+.061$ & $[-.021,+.143]$ & .1455 & 10,800 \\
+\texttt{R1} non-starved & $\text{multi}{\times}\mathcal{D}$ (pooled) & $\mathbf{+.176}$ & $[+.091,+.260]$ & $<10^{-4}$ & 10,473 \\
+\texttt{R1} excl.\ hier@1k & $\text{multi}{\times}\mathcal{D}$ (pooled) & $+.145$ & $[+.060,+.231]$ & .0008 & 10,350 \\
+\texttt{R1} non-starved & $\text{multi}{\times}\mathcal{D}$ (27B) & $+.141$ & $[+.041,+.240]$ & .0054 & 3,483 \\
+\texttt{R1} full & $\text{COR}$ (3B MAS) & $+.159$ & $[+.034,+.284]$ & .0124 & 1,800 \\
+\texttt{R1} non-starved & $\text{COR}$ (3B MAS) & $\mathbf{-.238}$ & $[-.420,-.056]$ & .0105 & 1,695 \\
+\texttt{R1} non-starved & $\text{COR}$ (27B MAS) & $+.167$ & $[+.011,+.323]$ & .0364 & 1,683 \\
+\midrule
+\texttt{R2} full & $\text{m}{\times}\mathcal{D}{\times}I_{\text{7B}}$ & $\mathbf{+.164}$ & $[+.056,+.272]$ & .0029 & 10,800 \\
+\texttt{R2} full & $\text{m}{\times}\mathcal{D}{\times}I_{\text{27B}}$ & $-.008$ & $[-.111,+.095]$ & .8775 & 10,800 \\
+\texttt{R2} non-starved & $\text{m}{\times}\mathcal{D}{\times}I_{\text{7B}}$ & $\mathbf{+.230}$ & $[+.119,+.341]$ & $<10^{-4}$ & 10,473 \\
+\texttt{R2} non-starved & $\text{m}{\times}\mathcal{D}{\times}I_{\text{27B}}$ & $+.063$ & $[-.050,+.176]$ & .2766 & 10,473 \\
+\texttt{R2} $B \ge 2\text{k}$ & $\text{m}{\times}\mathcal{D}{\times}I_{\text{7B}}$ & $+.151$ & $[-.006,+.307]$ & .0592 & 8,100 \\
+\texttt{R2} $B \ge 2\text{k}$ & $\text{m}{\times}\mathcal{D}{\times}I_{\text{27B}}$ & $+.291$ & $[+.154,+.428]$ & $<10^{-4}$ & 8,100 \\
+\midrule
+\texttt{R3} task FE & $\text{multi}{\times}\mathcal{D}$ (7B) & $+.173$ & $[+.049,+.297]$ & .0063 & 3,600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+We checked the main conclusions with five robustness analyses (Table~\ref{tab:robust} and Fig.~\ref{fig:robust}).
+
+\textbf{R1 (Starvation filter):} Dropping the $327$ starved runs ($N{=}10{,}473$) raises the pooled \texttt{M1} $\text{multi}\times\mathcal{D}$ slope from $+0.0610$ ($p = 0.146$) to $+0.1756$ ($p = 4.8{\times}10^{-5}$); excluding every \texttt{mas\_hier@1k} row instead ($N{=}10{,}350$) gives $+0.1455$ ($p = 0.0008$). By model, the non-starved slope is $+0.078$ on 3B ($p = 0.14$), $+0.308$ on 7B ($p < 10^{-5}$), and $+0.141$ on 27B ($p = 0.0054$). The 27B estimate reflects the MAS deficit closing from $\mathcal{D}_{\text{Low}}$ to parity on $\mathcal{D}_{\text{High}}$, not MAS superiority. For \texttt{M3}, the pooled $\text{COR}$ slope falls from $+0.392$ to $-0.076$ ($p = 0.23$); it turns significantly negative on 3B ($-0.238$, $p = 0.011$), is negative but not significant on 7B ($-0.122$, $p = 0.26$), and stays positive on 27B ($+0.167$, $p = 0.036$), where verbose answers in non-starved $1\text{k}$ cells still fail to parse.
+
+\textbf{R2 (Three-scale \texttt{M5} and its sensitivity):} The full interaction model is full rank ($30$ of $30$ parameters). In the full grid, the $\text{multi}\times\mathcal{D}$ increment over 3B is $+0.164$ at 7B ($p = 0.003$) and $-0.008$ at 27B ($p = 0.88$). Under the R1 filter the pattern holds (7B $+0.230$, $p < 10^{-4}$; 27B $+0.063$, $p = 0.28$). If all $B{=}1\text{k}$ runs are dropped ($N{=}8{,}100$), it does not: the 7B increment is $+0.151$ ($p = 0.059$) and the 27B increment is $+0.291$ ($p < 10^{-4}$). The ordering of slopes therefore depends on the tightest budget, whereas the level contrasts (superiority only at 7B, equivalence at 27B) do not.
+
+\textbf{R3 (Task fixed effects):} Replacing tier intercepts with $150$ task dummies (\texttt{C(task\_id) + C(tier):lb}) raises $R^2$ to $0.467$ (3B), $0.518$ (7B), and $0.522$ (27B). Because the design is balanced, the $\text{multi}\times\mathcal{D}$ point estimates are unchanged, and inference is nearly identical ($+0.1732$, $p = 0.0063$ on 7B).
+
+\textbf{R4 ($\mathcal{D}_{\text{Low}}$ split by source):} Fig.~\ref{fig:robust}(b) separates GSM8K ($25$ tasks) from HotpotQA ($25$). On GSM8K at $4\text{k}$--$8\text{k}$, where the handoff is a single number, the MAS average approaches the single-agent average ($0.840$--$0.867$ vs.\ $0.867$ on 7B; $0.920$--$0.933$ vs.\ $0.947$--$0.973$ on 27B). On HotpotQA at $8\text{k}$, the MAS average is below single agents on 3B ($0.519$ vs.\ $0.596$) and 7B ($0.584$ vs.\ $0.594$) but slightly above on 27B ($0.723$ vs.\ $0.714$). The prediction that evidence-heavy handoffs lose more than numeric ones therefore holds for the smaller models but not for 27B.
+
+\textbf{R5 (Repeat trial and telemetry):} On the $620$ Trial-1 runs ($26$ tasks on 3B: $8$ Low, $11$ Med, $7$ High) paired with their Trial-0 counterparts, per-run accuracy correlates at $r = 0.569$ ($p = 2.0{\times}10^{-54}$), with mean within-cell standard deviation between $0.081$ (\texttt{CoT}) and $0.157$ (\texttt{Reflect}). At $B \ge 4\text{k}$ on $\mathcal{D}_{\text{High}}$, \texttt{mas\_hier} handoffs show higher drift ($\Delta S = 0.457$--$0.527$) than \texttt{mas\_debate} ($0.122$--$0.300$) on all three models, consistent with workers compressing evidence into short \texttt{PART k} verdicts. The coordinator's JSON-assignment fallback rate on $\mathcal{D}_{\text{High}}$ is $20\%$ on 3B, $0\%$ on 7B, and $10\%$ on 27B.
+
+% =========================================================================
+\section{Practical Implications: Enterprise Routing Case Study}\label{sec:case}
+% =========================================================================
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{fig8_case_study_user.png}
+    \caption{Case study. (a) Routing policy by capability level (3B, 7B, 27B). (b) Accuracy vs.\ mean realized tokens on the 150-task workload at $B{=}4\text{k}$: the 7B router dominates fixed 7B policies, and 27B \texttt{Single-CoT} reaches the top accuracy at about $1{,}110$ tokens.}
+    \label{fig:case}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Policy Comparison on the 150-Task Enterprise Workload (In-Sample).}
+\label{tab:case}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}ll r rrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Policy} & $B$ & \textbf{Acc.\ (\%)} & \textbf{Tokens} & \textbf{Coord.} & \textbf{Wall (s)} \\
+\midrule
+Llama-3B & Always \texttt{Single-BoN} & 8k & 69.18 & 3,768.2 & 0.0 & 67.01 \\
+& Always \texttt{MAS-Hier} & 8k & 65.40 & 3,047.7 & 1,502.2 & 25.91 \\
+& \textbf{Router (CoT/Refl)} & 4k & \textbf{71.02} & \textbf{904.4} & \textbf{0.0} & \textbf{8.37} \\
+\midrule
+Qwen-7B & Always \texttt{Single-CoT} & 4k & 74.85 & 601.8 & 0.0 & 8.36 \\
+& Always \texttt{Single-BoN} & 4k & 77.53 & 2,494.1 & 0.0 & 49.33 \\
+& Always \texttt{MAS-Hier} & 4k & 72.90 & 2,122.4 & 1,448.9 & 19.46 \\
+& Always \texttt{MAS-Debate} & 4k & 70.95 & 3,157.4 & 2,251.9 & 29.58 \\
+& \textbf{Router (BoN+Hier)} & 4k & \textbf{79.53} & 2,290.5 & 442.3 & 38.60 \\
+& \textbf{Router (BoN+Hier)} & 8k & \textbf{80.58} & 3,407.3 & 442.2 & 60.66 \\
+\midrule
+Qwen-27B & Always \texttt{Single-Reflect} & 8k & 89.41 & 1,928.0 & 0.0 & 126.59 \\
+& Always \texttt{Single-BoN} & 4k & 87.66 & 3,255.8 & 0.0 & 35.37 \\
+& Always \texttt{MAS-Hier} & 4k & 78.94 & 2,853.7 & 1,733.2 & 38.35 \\
+& Always \texttt{MAS-Debate} & 8k & 88.80 & 4,530.2 & 2,007.3 & 69.94 \\
+& \textbf{Router (Single-CoT)} & 4k & \textbf{88.75} & \textbf{1,109.9} & \textbf{0.0} & 68.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Consider an organization that serves a mixed workload matching our benchmark: $50$ analytics and question-answering requests ($\mathcal{D}_{\text{Low}}$), $50$ code audits of a shared artifact ($\mathcal{D}_{\text{Med}}$), and $50$ compliance checks of five independent claims each ($\mathcal{D}_{\text{High}}$). Because the request type is known when it arrives, a router can pick a topology per tier. Fig.~\ref{fig:case}(a) shows the resulting policy per capability level, and Table~\ref{tab:case} compares it with fixed policies. The router choices were made after inspecting the same results, so the router accuracies are in-sample upper bounds; the cross-fitted contrasts in Table~\ref{tab:crossfit} are the out-of-sample evidence for the 7B $\mathcal{D}_{\text{High}}$ choice.
+\begin{enumerate}
+    \item \textbf{Low capability (3B):} Avoid MAS. Routing to \texttt{Single-CoT} (Low, Med) and \texttt{Single-Reflect} (High) at $4\text{k}$ gives $71.02\%$ at $904.4$ tokens and $8.37$~s per task, above \texttt{Best-of-N} at $8\text{k}$ ($69.18\%$) with $76.0\%$ fewer tokens.
+    \item \textbf{Intermediate capability (7B):} Route $\mathcal{D}_{\text{High}}$ to \texttt{MAS-Hier} and everything else to \texttt{Single-BoN}. At $B{=}4\text{k}$ this reaches $79.53\%$ ($+2.00$ pp over always-\texttt{BoN}, $+8.58$ pp over always-\texttt{Debate}); at $8\text{k}$ it reaches $80.58\%$ with $21.2\%$ fewer tokens than always-\texttt{BoN} ($3{,}407.3$ vs.\ $4{,}323.8$) and $69.6\%$ less coordination than always-\texttt{MAS-Hier}.
+    \item \textbf{High capability (27B):} Avoid MAS. \texttt{Single-CoT} at $4\text{k}$ reaches $88.75\%$ with $1{,}109.9$ tokens and no coordination, $9.81$ pp above \texttt{MAS-Hier} at $4\text{k}$ ($78.94\%$) and level with \texttt{MAS-Debate} at $8\text{k}$ ($88.80\%$, $4{,}530.2$ tokens), a $75.5\%$ token saving. \texttt{Single-Reflect} at $8\text{k}$ is slightly higher ($89.41\%$, $1{,}928.0$ tokens).
+\end{enumerate}
+The managerial implication is that a multi-agent deployment is worth its overhead only when two conditions hold together: the workload splits into independent parts, and the base model is capable enough to orchestrate but not strong enough to do the whole job alone. Testing a strong single-agent baseline at equal budget should precede any MAS investment.
+
+% =========================================================================
+\section{Threats to Validity and Limitations}\label{sec:valid}
+% =========================================================================
+\textbf{Construct validity.} The three $\mathcal{D}$ levels are anchored by three different task families (reasoning and QA, code audit, claim verification), so decomposability is confounded with task type; workflows with partial coupling may behave differently. \texttt{single\_reflect} reuses its own conversation without re-billing it, whereas MAS workers pay for re-reading the task, which matches stateless multi-agent API deployments but favors the single agent.
+
+\textbf{Internal validity.} The Trial-0 grid is fully balanced ($N{=}10{,}800$) with $0$ unresolved errors. The repeat trial covers only $26$ tasks on the 3B model; repeated trials on 7B and 27B remain future work. The \texttt{single\_bon} answer-allocation fix was applied to the 27B $8\text{k}$ runs after the fact; the 3B and 7B runs used the earlier code, which did not affect their parse rates.
+
+\textbf{External validity.} ``Capability'' is represented by one model per scale, and the three models differ in family (Llama vs.\ Qwen), specialization (the 7B model is a code model), and quantization (GGUF Q4\_K\_M vs.\ AWQ INT4). The two-boundary pattern is therefore a pattern across these three models, not a size law, and the location of the 7B window may move with other models. Prompts were short ($\le 818$ tokens), which let the 27B model handle all five claims in one context; long-context workloads could shift the upper boundary.
+
+\textbf{Conclusion validity.} We use CRN pairing, $50$-split cross-fitting, Holm correction, TOST equivalence, task-clustered OLS, and a starvation sensitivity analysis. The 7B superiority rests on two cells with Holm $p$ of $0.043$ and $0.024$, and the \texttt{M5} slope result changes when $B{=}1\text{k}$ is removed (\texttt{R2}). The case-study router is selected in-sample.
+
+% =========================================================================
+\section{Conclusion and Future Work}\label{sec:conc}
+% =========================================================================
+Under equal token budgets and identical base weights within every comparison ($11{,}420$ runs; 3B, 7B, 27B), whether multi-agent teamwork helps depends jointly on task decomposability and model capability. On sequential reasoning and shared-code audits ($\mathcal{D}_{\text{Low}}, \mathcal{D}_{\text{Med}}$), single-agent \texttt{Best-of-N} or \texttt{CoT} matches or beats MAS without paying for coordination. Significant MAS superiority ($+6.8$ to $+7.5$ pp) appears only for the intermediate 7B model when $\mathcal{D}{=}1$ and $B \ge 4\text{k}$. At 27B, a single agent already verifies $K{=}5$ independent claims at about $90\%$, and MAS is statistically equivalent while using $1.5$--$4.0\times$ the tokens of \texttt{Single-CoT}. Future work will (i) add more models per scale to separate capability from model family, (ii) raise the parallel load ($K \in \{15, 30, 50\}$) to test where the 27B single-context advantage ends, (iii) complete repeated trials on all models, and (iv) evaluate reasoning models with native thinking tokens.
+
+\section*{Acknowledgment and Author Contributions}
+\noindent\textbf{Acknowledgment.} AI tools were used for code and LaTeX debugging and for a consistency check of reported numbers and references against the analysis outputs. All experiments, analyses, and interpretations are the authors' own.
+
+\noindent\textbf{Author Contributions (CRediT).} \textbf{M. Asghar:} Methodology, Software (\texttt{eqbench}), Investigation (3B/7B/27B runs), Formal analysis, Data curation, Writing -- original draft. \textbf{M. A. Ali:} Conceptualization, Literature review and citation audit, rubric and case-study design, Writing -- review \& editing.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
